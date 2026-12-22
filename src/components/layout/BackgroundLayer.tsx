@@ -6,7 +6,6 @@ import { Particles } from "@/components/ui/particles"
 import { Meteors } from "@/components/ui/meteors"
 import { DotPattern } from "@/components/ui/dot-pattern"
 import { motion, AnimatePresence } from "framer-motion"
-import { cn } from "@/lib/utils"
 
 export function BackgroundLayer() {
   const { theme, isDark } = useTimerStore()

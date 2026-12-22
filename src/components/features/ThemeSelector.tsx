@@ -4,8 +4,8 @@ import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { Palette, Droplets, Sparkles, Box, type LucideIcon } from "lucide-react"
 import { useTimerStore, ThemeType } from "@/store/useTimerStore"
+import { playClickSound } from "@/lib/audio"
 import { cn } from "@/lib/utils"
-import useSound from "use-sound"
 
 const themes: { id: ThemeType; name: string; icon: LucideIcon }[] = [
   { id: "zen", name: "Zen Ocean", icon: Droplets },
@@ -15,10 +15,8 @@ const themes: { id: ThemeType; name: string; icon: LucideIcon }[] = [
 
 export function ThemeSelector() {
   const [isOpen, setIsOpen] = useState(false)
-  const { theme, setTheme } = useTimerStore()
+  const { theme, isDark, setTheme } = useTimerStore()
   const menuRef = useRef<HTMLDivElement>(null)
-  
-  const [playClick] = useSound("/sounds/click.mp3", { volume: 0.4 })
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -26,15 +24,36 @@ export function ThemeSelector() {
         setIsOpen(false)
       }
     }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false)
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
+    window.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      window.removeEventListener("keydown", handleKeyDown)
+    }
   }, [])
 
   return (
     <div className="relative flex items-center justify-center" ref={menuRef}>
       <button
-        onClick={() => { playClick(); setIsOpen(!isOpen); }}
-        className="p-3 rounded-full hover:bg-white/10 transition-colors text-foreground/70"
+        type="button"
+        onClick={() => {
+          playClickSound()
+          setIsOpen((prev) => !prev)
+        }}
+        aria-label="Select theme"
+        aria-expanded={isOpen}
+        title="Themes"
+        className={cn(
+          "p-3 rounded-full transition-colors",
+          isDark
+            ? "hover:bg-white/10 text-slate-200 hover:text-white"
+            : "hover:bg-slate-900/10 text-slate-600 hover:text-slate-900"
+        )}
       >
         <Palette size={20} />
       </button>
@@ -46,7 +65,12 @@ export function ThemeSelector() {
             animate={{ opacity: 1, scale: 1, y: -15 }}
             exit={{ opacity: 0, scale: 0.9, y: 10 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="absolute bottom-full mb-2 w-48 rounded-2xl border border-white/10 bg-background/20 backdrop-blur-2xl p-2 shadow-2xl overflow-hidden"
+            className={cn(
+              "absolute bottom-full right-0 mb-2 w-48 rounded-2xl border p-2 shadow-2xl backdrop-blur-2xl overflow-hidden",
+              isDark
+                ? "border-white/10 bg-zinc-950/85 text-white"
+                : "border-white/80 bg-white/90 text-slate-900"
+            )}
           >
             <div className="flex flex-col gap-1">
               {themes.map((t) => {
@@ -55,9 +79,10 @@ export function ThemeSelector() {
                 return (
                   <button
                     key={t.id}
+                    type="button"
                     onClick={() => {
                       if (!isActive) {
-                        playClick()
+                        playClickSound()
                         setTheme(t.id)
                       }
                       setIsOpen(false)
@@ -65,8 +90,12 @@ export function ThemeSelector() {
                     className={cn(
                       "flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-xs font-medium transition-all",
                       isActive
-                        ? "bg-white/10 text-foreground"
-                        : "text-foreground/50 hover:bg-white/5 hover:text-foreground"
+                        ? isDark
+                          ? "bg-white/15 text-white"
+                          : "bg-slate-900/10 text-slate-900"
+                        : isDark
+                          ? "text-white/60 hover:bg-white/5 hover:text-white"
+                          : "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900"
                     )}
                   >
                     <Icon size={14} />

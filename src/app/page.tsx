@@ -1,39 +1,43 @@
 "use client"
 
+import { MotionConfig } from "framer-motion"
 import { useTimerStore } from "@/store/useTimerStore"
+import { usePerformanceMode } from "@/hooks/usePerformanceMode"
 import { TimerDisplay } from "@/components/features/TimerDisplay"
 import { SmoothCursor } from "@/components/ui/smooth-cursor"
 import { BackgroundLayer } from "@/components/layout/BackgroundLayer"
 import { NavigationDock } from "@/components/layout/NavigationDock"
+import { getPageBackgroundClass } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 export default function TempoUI() {
-  const { theme, isDark } = useTimerStore()
-
-  const getBgClass = () => {
-    if (theme === 'zen') return isDark ? 'bg-[#030712]' : 'bg-[#f8fafc]'
-    if (theme === 'enderman') return isDark ? 'bg-[#0a0014]' : 'bg-[#faf5ff]'
-    return isDark ? 'bg-black' : 'bg-white' 
-  }
+  const theme = useTimerStore((state) => state.theme)
+  const isDark = useTimerStore((state) => state.isDark)
+  const { isPerformanceMode } = usePerformanceMode()
 
   return (
-    <main className={cn(
-      "relative h-screen w-full flex flex-col items-center justify-center transition-colors duration-1000 overflow-hidden",
-      getBgClass()
-    )}>
-      {/* Precision cursor for better UX */}
-      <SmoothCursor />
+    <MotionConfig reducedMotion={isPerformanceMode ? "always" : "user"}>
+      <main
+        className={cn(
+          "relative h-screen w-full flex flex-col items-center justify-center overflow-hidden",
+          isPerformanceMode ? "transition-none" : "transition-colors duration-500",
+          getPageBackgroundClass(theme, isDark)
+        )}
+      >
+        {/* Precision cursor disabled in performance mode or touch devices */}
+        {!isPerformanceMode && <SmoothCursor />}
 
-      {/* Modular Background system */}
-      <BackgroundLayer />
+        {/* Isolated Modular Background system */}
+        <BackgroundLayer />
 
-      {/* Main Feature: Timer */}
-      <div className="relative z-10 w-full flex justify-center">
-        <TimerDisplay />
-      </div>
+        {/* Main Feature: Timer */}
+        <div className="relative z-10 w-full flex justify-center">
+          <TimerDisplay />
+        </div>
 
-      {/* Floating Interactive Dock */}
-      <NavigationDock />
-    </main>
+        {/* Isolated Floating Interactive Dock */}
+        <NavigationDock />
+      </main>
+    </MotionConfig>
   )
 }

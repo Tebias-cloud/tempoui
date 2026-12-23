@@ -1,16 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { X, Minus, Plus, RotateCcw, SlidersHorizontal } from "lucide-react"
+import { X, Minus, Plus, RotateCcw, SlidersHorizontal, Zap } from "lucide-react"
 import {
   DEFAULT_DURATIONS,
   DURATION_LIMITS,
   MODE_LABELS,
   useTimerStore,
-  type ThemeType,
   type TimerMode,
 } from "@/store/useTimerStore"
+import { usePerformanceMode } from "@/hooks/usePerformanceMode"
+import { getThemeAccent } from "@/lib/theme"
 import { playClickSound } from "@/lib/audio"
 import { cn } from "@/lib/utils"
 
@@ -20,41 +21,19 @@ interface SettingsModalProps {
 
 const MODES: TimerMode[] = ["focus", "shortBreak", "longBreak"]
 
-function getAccentClasses(theme: ThemeType) {
-  if (theme === "enderman") {
-    return {
-      toggleBg: "bg-fuchsia-500",
-      buttonBg: "bg-fuchsia-500 hover:bg-fuchsia-400 text-white",
-      ring: "focus:ring-fuchsia-400/50",
-      icon: "text-fuchsia-400",
-    }
-  }
-  if (theme === "galaxy") {
-    return {
-      toggleBg: "bg-orange-500",
-      buttonBg: "bg-orange-500 hover:bg-orange-400 text-white",
-      ring: "focus:ring-orange-400/50",
-      icon: "text-orange-400",
-    }
-  }
-  return {
-    toggleBg: "bg-sky-500",
-    buttonBg: "bg-sky-500 hover:bg-sky-400 text-white",
-    ring: "focus:ring-sky-400/50",
-    icon: "text-sky-400",
-  }
-}
+export const SettingsModal = React.memo(function SettingsModal({
+  onClose,
+}: SettingsModalProps) {
+  const theme = useTimerStore((state) => state.theme)
+  const isDark = useTimerStore((state) => state.isDark)
+  const durations = useTimerStore((state) => state.durations)
+  const autoStartNext = useTimerStore((state) => state.autoStartNext)
+  const updateDurations = useTimerStore((state) => state.updateDurations)
+  const setAutoStartNext = useTimerStore((state) => state.setAutoStartNext)
+  const resetSettings = useTimerStore((state) => state.resetSettings)
 
-export function SettingsModal({ onClose }: SettingsModalProps) {
-  const {
-    theme,
-    isDark,
-    durations,
-    autoStartNext,
-    updateDurations,
-    setAutoStartNext,
-    resetSettings,
-  } = useTimerStore()
+  const { isPerformanceMode, systemReducedMotion, setPerformanceMode } =
+    usePerformanceMode()
 
   const [drafts, setDrafts] = useState<Record<TimerMode, string>>({
     focus: String(durations.focus),
@@ -62,7 +41,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
     longBreak: String(durations.longBreak),
   })
 
-  const accent = getAccentClasses(theme)
+  const accent = getThemeAccent(theme)
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -121,34 +100,46 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="tempo-settings-title"
-      initial={{ opacity: 0 }}
+      initial={isPerformanceMode ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      exit={isPerformanceMode ? undefined : { opacity: 0 }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
       onClick={onClose}
       className={cn(
-        "fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-sm",
-        isDark ? "bg-black/55" : "bg-slate-900/20"
+        "fixed inset-0 z-[60] flex items-center justify-center p-4",
+        isDark
+          ? isPerformanceMode
+            ? "bg-black/70"
+            : "bg-black/55 backdrop-blur-sm"
+          : isPerformanceMode
+            ? "bg-slate-900/35"
+            : "bg-slate-900/20 backdrop-blur-sm"
       )}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 12 }}
+        initial={isPerformanceMode ? false : { opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 12 }}
-        transition={{ type: "spring", stiffness: 380, damping: 28 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "w-full max-w-md rounded-3xl border p-6 shadow-2xl backdrop-blur-2xl transition-colors duration-300",
+          "w-full max-w-md rounded-3xl border p-6 shadow-xl transition-colors duration-200 will-change-transform",
           isDark
-            ? "border-white/10 bg-zinc-950/85 text-white"
-            : "border-white/80 bg-white/90 text-slate-900"
+            ? isPerformanceMode
+              ? "border-white/12 bg-zinc-950 text-white"
+              : "border-white/10 bg-zinc-950/90 backdrop-blur-md text-white"
+            : isPerformanceMode
+              ? "border-slate-200 bg-white text-slate-900"
+              : "border-white/80 bg-white/92 backdrop-blur-md text-slate-900"
         )}
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2.5">
             <SlidersHorizontal className={cn("size-5", accent.icon)} />
-            <h2 id="tempo-settings-title" className="text-base font-semibold tracking-tight">
+            <h2
+              id="tempo-settings-title"
+              className="text-base font-semibold tracking-tight"
+            >
               Timer Settings
             </h2>
           </div>
@@ -271,52 +262,110 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
           </div>
         </div>
 
-        {/* Auto-start toggle */}
-        <div
-          className={cn(
-            "mt-5 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5",
-            isDark
-              ? "border-white/[0.08] bg-white/[0.03]"
-              : "border-slate-200/80 bg-slate-50/80"
-          )}
-        >
-          <div>
-            <p className="text-sm font-medium">Auto-start next cycle</p>
-            <p
-              className={cn(
-                "text-xs mt-0.5",
-                isDark ? "text-white/45" : "text-slate-500"
-              )}
-            >
-              Automatically begin the next break or focus session
-            </p>
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoStartNext}
-            aria-label="Toggle auto-start next cycle"
-            onClick={() => {
-              playClickSound()
-              setAutoStartNext(!autoStartNext)
-            }}
+        {/* Toggles Section */}
+        <div className="mt-5 space-y-2.5">
+          {/* Auto-start toggle */}
+          <div
             className={cn(
-              "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200",
-              autoStartNext
-                ? accent.toggleBg
-                : isDark
-                  ? "bg-white/15"
-                  : "bg-slate-300"
+              "flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5",
+              isDark
+                ? "border-white/[0.08] bg-white/[0.03]"
+                : "border-slate-200/80 bg-slate-50/80"
             )}
           >
-            <span
+            <div>
+              <p className="text-sm font-medium">Auto-start next cycle</p>
+              <p
+                className={cn(
+                  "text-xs mt-0.5",
+                  isDark ? "text-white/45" : "text-slate-500"
+                )}
+              >
+                Automatically begin the next break or focus session
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoStartNext}
+              aria-label="Toggle auto-start next cycle"
+              onClick={() => {
+                playClickSound()
+                setAutoStartNext(!autoStartNext)
+              }}
               className={cn(
-                "inline-block size-4 transform rounded-full bg-white shadow-sm transition-transform duration-200",
-                autoStartNext ? "translate-x-6" : "translate-x-1"
+                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200",
+                autoStartNext
+                  ? accent.toggleBg
+                  : isDark
+                    ? "bg-white/15"
+                    : "bg-slate-300"
               )}
-            />
-          </button>
+            >
+              <span
+                className={cn(
+                  "inline-block size-4 transform rounded-full bg-white shadow-sm transition-transform duration-200",
+                  autoStartNext ? "translate-x-6" : "translate-x-1"
+                )}
+              />
+            </button>
+          </div>
+
+          {/* Performance Mode / Reduce Motion toggle */}
+          <div
+            className={cn(
+              "flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5",
+              isDark
+                ? "border-white/[0.08] bg-white/[0.03]"
+                : "border-slate-200/80 bg-slate-50/80"
+            )}
+          >
+            <div>
+              <div className="flex items-center gap-1.5">
+                <Zap className={cn("size-3.5", accent.icon)} />
+                <p className="text-sm font-medium">
+                  Performance Mode / Reduce motion
+                </p>
+              </div>
+              <p
+                className={cn(
+                  "text-xs mt-0.5",
+                  isDark ? "text-white/45" : "text-slate-500"
+                )}
+              >
+                {systemReducedMotion
+                  ? "Disables particles, blur and motion (system preference active)"
+                  : "Instantly disables particles, heavy blur and animations"}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPerformanceMode}
+              aria-label="Toggle performance mode and reduce motion"
+              onClick={() => {
+                playClickSound()
+                setPerformanceMode(!isPerformanceMode)
+              }}
+              className={cn(
+                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200",
+                isPerformanceMode
+                  ? accent.toggleBg
+                  : isDark
+                    ? "bg-white/15"
+                    : "bg-slate-300"
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block size-4 transform rounded-full bg-white shadow-sm transition-transform duration-200",
+                  isPerformanceMode ? "translate-x-6" : "translate-x-1"
+                )}
+              />
+            </button>
+          </div>
         </div>
 
         {/* Footer */}
@@ -352,4 +401,5 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
       </motion.div>
     </motion.div>
   )
-}
+})
+SettingsModal.displayName = "SettingsModal"

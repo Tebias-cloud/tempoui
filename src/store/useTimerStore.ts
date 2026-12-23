@@ -1,8 +1,8 @@
-import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { create } from "zustand"
+import { persist, createJSONStorage } from "zustand/middleware"
 
-export type ThemeType = 'zen' | 'enderman' | 'galaxy'
-export type TimerMode = 'focus' | 'shortBreak' | 'longBreak'
+export type ThemeType = "zen" | "enderman" | "galaxy"
+export type TimerMode = "focus" | "shortBreak" | "longBreak"
 
 export interface TimerDurations {
   focus: number
@@ -23,9 +23,9 @@ export const DURATION_LIMITS: Record<TimerMode, { min: number; max: number }> = 
 }
 
 export const MODE_LABELS: Record<TimerMode, string> = {
-  focus: 'Focus',
-  shortBreak: 'Short Break',
-  longBreak: 'Long Break',
+  focus: "Focus",
+  shortBreak: "Short Break",
+  longBreak: "Long Break",
 }
 
 function clampDuration(mode: TimerMode, minutes: number): number {
@@ -59,6 +59,12 @@ interface TimerState {
   isMuted: boolean
   notificationsEnabled: boolean
   autoStartNext: boolean
+  /**
+   * null = follow OS `prefers-reduced-motion: reduce`
+   * true = force Performance Mode / Reduce Motion ON
+   * false = force Performance Mode / Reduce Motion OFF
+   */
+  performanceMode: boolean | null
   setTheme: (theme: ThemeType) => void
   toggleColorMode: () => void
   toggleTimer: () => void
@@ -72,15 +78,16 @@ interface TimerState {
   toggleMute: () => void
   setNotificationsEnabled: (enabled: boolean) => void
   setAutoStartNext: (enabled: boolean) => void
+  setPerformanceMode: (enabled: boolean | null) => void
   completeCycle: () => CycleCompletionResult
 }
 
 export const useTimerStore = create<TimerState>()(
   persist(
     (set, get) => ({
-      theme: 'zen',
+      theme: "zen",
       isDark: true,
-      mode: 'focus',
+      mode: "focus",
       durations: { ...DEFAULT_DURATIONS },
       timeLeft: DEFAULT_DURATIONS.focus * 60,
       isRunning: false,
@@ -89,6 +96,7 @@ export const useTimerStore = create<TimerState>()(
       isMuted: false,
       notificationsEnabled: false,
       autoStartNext: false,
+      performanceMode: null,
 
       setTheme: (theme) => set({ theme }),
       toggleColorMode: () => set((state) => ({ isDark: !state.isDark })),
@@ -125,15 +133,15 @@ export const useTimerStore = create<TimerState>()(
           const nextDurations: TimerDurations = {
             focus:
               partial.focus !== undefined
-                ? clampDuration('focus', partial.focus)
+                ? clampDuration("focus", partial.focus)
                 : state.durations.focus,
             shortBreak:
               partial.shortBreak !== undefined
-                ? clampDuration('shortBreak', partial.shortBreak)
+                ? clampDuration("shortBreak", partial.shortBreak)
                 : state.durations.shortBreak,
             longBreak:
               partial.longBreak !== undefined
-                ? clampDuration('longBreak', partial.longBreak)
+                ? clampDuration("longBreak", partial.longBreak)
                 : state.durations.longBreak,
           }
 
@@ -160,6 +168,7 @@ export const useTimerStore = create<TimerState>()(
         set((state) => ({
           durations: { ...DEFAULT_DURATIONS },
           autoStartNext: false,
+          performanceMode: null,
           timeLeft: state.isRunning
             ? Math.min(state.timeLeft, DEFAULT_DURATIONS[state.mode] * 60)
             : DEFAULT_DURATIONS[state.mode] * 60,
@@ -187,6 +196,7 @@ export const useTimerStore = create<TimerState>()(
 
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
       setAutoStartNext: (enabled) => set({ autoStartNext: enabled }),
+      setPerformanceMode: (enabled) => set({ performanceMode: enabled }),
 
       completeCycle: () => {
         const state = get()
@@ -194,11 +204,11 @@ export const useTimerStore = create<TimerState>()(
         let nextCompletedFocus = state.completedFocusSessions
         let nextMode: TimerMode
 
-        if (completedMode === 'focus') {
+        if (completedMode === "focus") {
           nextCompletedFocus += 1
-          nextMode = nextCompletedFocus % 4 === 0 ? 'longBreak' : 'shortBreak'
+          nextMode = nextCompletedFocus % 4 === 0 ? "longBreak" : "shortBreak"
         } else {
-          nextMode = 'focus'
+          nextMode = "focus"
         }
 
         const nextDurationMinutes = state.durations[nextMode]
@@ -220,32 +230,35 @@ export const useTimerStore = create<TimerState>()(
       },
     }),
     {
-      name: 'tempo-storage',
-      version: 1,
+      name: "tempo-storage",
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState: unknown) => {
-        if (!persistedState || typeof persistedState !== 'object') {
+        if (!persistedState || typeof persistedState !== "object") {
           return persistedState as TimerState
         }
         const state = persistedState as Partial<TimerState>
         const durations: TimerDurations = {
-          focus: clampDuration('focus', state.durations?.focus ?? DEFAULT_DURATIONS.focus),
+          focus: clampDuration("focus", state.durations?.focus ?? DEFAULT_DURATIONS.focus),
           shortBreak: clampDuration(
-            'shortBreak',
+            "shortBreak",
             state.durations?.shortBreak ?? DEFAULT_DURATIONS.shortBreak
           ),
           longBreak: clampDuration(
-            'longBreak',
+            "longBreak",
             state.durations?.longBreak ?? DEFAULT_DURATIONS.longBreak
           ),
         }
 
-        let mode: TimerMode = state.mode ?? 'focus'
-        if (!state.mode && typeof state.timeLeft === 'number') {
-          if (state.timeLeft === durations.shortBreak * 60) mode = 'shortBreak'
-          else if (state.timeLeft === durations.longBreak * 60) mode = 'longBreak'
-          else mode = 'focus'
+        let mode: TimerMode = state.mode ?? "focus"
+        if (!state.mode && typeof state.timeLeft === "number") {
+          if (state.timeLeft === durations.shortBreak * 60) mode = "shortBreak"
+          else if (state.timeLeft === durations.longBreak * 60) mode = "longBreak"
+          else mode = "focus"
         }
+
+        const performanceMode =
+          typeof state.performanceMode === "boolean" ? state.performanceMode : null
 
         return {
           ...state,
@@ -255,6 +268,7 @@ export const useTimerStore = create<TimerState>()(
           isMuted: Boolean(state.isMuted ?? false),
           notificationsEnabled: Boolean(state.notificationsEnabled ?? false),
           autoStartNext: Boolean(state.autoStartNext ?? false),
+          performanceMode,
         } as TimerState
       },
       partialize: (state) => ({
@@ -267,6 +281,7 @@ export const useTimerStore = create<TimerState>()(
         isMuted: state.isMuted,
         notificationsEnabled: state.notificationsEnabled,
         autoStartNext: state.autoStartNext,
+        performanceMode: state.performanceMode,
       }),
     }
   )

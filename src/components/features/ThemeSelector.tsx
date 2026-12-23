@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
-import { motion, AnimatePresence } from "motion/react"
+import React, { useState, useRef, useEffect } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import { Palette, Droplets, Sparkles, Box, type LucideIcon } from "lucide-react"
-import { useTimerStore, ThemeType } from "@/store/useTimerStore"
+import { useTimerStore, type ThemeType } from "@/store/useTimerStore"
+import { usePerformanceMode } from "@/hooks/usePerformanceMode"
 import { playClickSound } from "@/lib/audio"
 import { cn } from "@/lib/utils"
 
@@ -13,12 +14,17 @@ const themes: { id: ThemeType; name: string; icon: LucideIcon }[] = [
   { id: "galaxy", name: "Deep Galaxy", icon: Sparkles },
 ]
 
-export function ThemeSelector() {
+export const ThemeSelector = React.memo(function ThemeSelector() {
   const [isOpen, setIsOpen] = useState(false)
-  const { theme, isDark, setTheme } = useTimerStore()
+  const theme = useTimerStore((state) => state.theme)
+  const isDark = useTimerStore((state) => state.isDark)
+  const setTheme = useTimerStore((state) => state.setTheme)
+  const { isPerformanceMode } = usePerformanceMode()
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!isOpen) return
+
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -35,7 +41,7 @@ export function ThemeSelector() {
       document.removeEventListener("mousedown", handleClickOutside)
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [])
+  }, [isOpen])
 
   return (
     <div className="relative flex items-center justify-center" ref={menuRef}>
@@ -61,15 +67,19 @@ export function ThemeSelector() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: -15 }}
-            exit={{ opacity: 0, scale: 0.9, y: 10 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            initial={isPerformanceMode ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: -12 }}
+            exit={isPerformanceMode ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
+            transition={{ duration: isPerformanceMode ? 0.1 : 0.16, ease: "easeOut" }}
             className={cn(
-              "absolute bottom-full right-0 mb-2 w-48 rounded-2xl border p-2 shadow-2xl backdrop-blur-2xl overflow-hidden",
+              "absolute bottom-full right-0 mb-2 w-48 rounded-2xl border p-2 shadow-lg overflow-hidden will-change-transform",
               isDark
-                ? "border-white/10 bg-zinc-950/85 text-white"
-                : "border-white/80 bg-white/90 text-slate-900"
+                ? isPerformanceMode
+                  ? "border-white/12 bg-zinc-950/95 text-white"
+                  : "border-white/10 bg-zinc-950/88 backdrop-blur-md text-white"
+                : isPerformanceMode
+                  ? "border-slate-200 bg-white/95 text-slate-900"
+                  : "border-white/80 bg-white/90 backdrop-blur-md text-slate-900"
             )}
           >
             <div className="flex flex-col gap-1">
@@ -88,7 +98,7 @@ export function ThemeSelector() {
                       setIsOpen(false)
                     }}
                     className={cn(
-                      "flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-xs font-medium transition-all",
+                      "flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-xs font-medium transition-colors",
                       isActive
                         ? isDark
                           ? "bg-white/15 text-white"
@@ -109,4 +119,5 @@ export function ThemeSelector() {
       </AnimatePresence>
     </div>
   )
-}
+})
+ThemeSelector.displayName = "ThemeSelector"

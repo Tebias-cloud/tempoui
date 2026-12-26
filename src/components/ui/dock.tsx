@@ -1,8 +1,15 @@
 "use client"
-import React, { PropsWithChildren, useRef } from "react"
+
+import React, { useCallback, useEffect, useRef } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { motion, MotionValue, useMotionValue, useSpring, useTransform } from "motion/react"
-import type { MotionProps } from "motion/react"
+import {
+  motion,
+  MotionValue,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type HTMLMotionProps,
+} from "framer-motion"
 import { cn } from "@/lib/utils"
 
 export interface DockProps extends VariantProps<typeof dockVariants> {
@@ -16,12 +23,12 @@ export interface DockProps extends VariantProps<typeof dockVariants> {
 }
 
 const DEFAULT_SIZE = 40
-const DEFAULT_MAGNIFICATION = 60
+const DEFAULT_MAGNIFICATION = 52
 const DEFAULT_DISTANCE = 140
 const DEFAULT_DISABLEMAGNIFICATION = false
 
 const dockVariants = cva(
-  "supports-backdrop-blur:bg-white/10 supports-backdrop-blur:dark:bg-black/10 mx-auto mt-8 flex h-[58px] w-max items-center justify-center gap-2 rounded-2xl border p-2 backdrop-blur-md"
+  "mx-auto mt-8 flex h-[58px] w-max items-center justify-center gap-2 rounded-2xl border p-2"
 )
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(
@@ -45,10 +52,10 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
         if (React.isValidElement<DockIconProps>(child) && child.type === DockIcon) {
           return React.cloneElement(child, {
             ...child.props,
-            mouseX: mouseX,
+            mouseX,
             size: iconSize,
             magnification: iconMagnification,
-            disableMagnification: disableMagnification,
+            disableMagnification,
             distance: iconDistance,
           })
         }
@@ -59,8 +66,12 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
     return (
       <motion.div
         ref={ref}
-        onMouseMove={(e) => mouseX.set(e.pageX)}
-        onMouseLeave={() => mouseX.set(Infinity)}
+        onMouseMove={
+          disableMagnification ? undefined : (e) => mouseX.set(e.clientX)
+        }
+        onMouseLeave={
+          disableMagnification ? undefined : () => mouseX.set(Infinity)
+        }
         {...props}
         className={cn(dockVariants({ className }), {
           "items-start": direction === "top",
@@ -75,7 +86,8 @@ const Dock = React.forwardRef<HTMLDivElement, DockProps>(
 )
 Dock.displayName = "Dock"
 
-export interface DockIconProps extends Omit<MotionProps & React.HTMLAttributes<HTMLDivElement>, "children"> {
+export interface DockIconProps
+  extends Omit<HTMLMotionProps<"div">, "children"> {
   size?: number
   magnification?: number
   disableMagnification?: boolean
@@ -83,10 +95,13 @@ export interface DockIconProps extends Omit<MotionProps & React.HTMLAttributes<H
   mouseX?: MotionValue<number>
   className?: string
   children?: React.ReactNode
-  props?: PropsWithChildren
 }
 
-const DockIcon = ({
+/**
+ * Uses GPU-only `transform: scale()` and caches element center X on resize
+ * so hovering the Dock never triggers layout thrashing (`width`/`height` reflow).
+ */
+const DockIcon = React.memo(function DockIcon({
   size = DEFAULT_SIZE,
   magnification = DEFAULT_MAGNIFICATION,
   disableMagnification,
@@ -95,27 +110,53 @@ const DockIcon = ({
   className,
   children,
   ...props
-}: DockIconProps) => {
+}: DockIconProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const padding = Math.max(6, size * 0.2)
+  const centerXRef = useRef<number>(0)
   const defaultMouseX = useMotionValue(Infinity)
 
+  const measureCenter = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    centerXRef.current = rect.left + rect.width * 0.5
+  }, [])
+
+  useEffect(() => {
+    if (disableMagnification) return
+    measureCenter()
+    window.addEventListener("resize", measureCenter, { passive: true })
+    return () => window.removeEventListener("resize", measureCenter)
+  }, [disableMagnification, measureCenter])
+
   const distanceCalc = useTransform(mouseX ?? defaultMouseX, (val: number) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 }
-    return val - bounds.x - bounds.width / 2
+    if (disableMagnification || !Number.isFinite(val)) return Infinity
+    return val - centerXRef.current
   })
 
-  const targetSize = disableMagnification ? size : magnification
-  const sizeTransform = useTransform(distanceCalc, [-distance, 0, distance], [size, targetSize, size])
-  const scaleSize = useSpring(sizeTransform, { mass: 0.1, stiffness: 150, damping: 12 })
+  const maxScale = disableMagnification ? 1 : magnification / size
+  const scaleTransform = useTransform(
+    distanceCalc,
+    [-distance, 0, distance],
+    [1, maxScale, 1]
+  )
+  const scale = useSpring(scaleTransform, {
+    mass: 0.1,
+    stiffness: 220,
+    damping: 18,
+  })
 
   return (
     <motion.div
       ref={ref}
-      style={{ width: scaleSize, height: scaleSize, padding }}
+      onMouseEnter={disableMagnification ? undefined : measureCenter}
+      style={{
+        width: size,
+        height: size,
+        scale: disableMagnification ? 1 : scale,
+      }}
       className={cn(
-        "flex aspect-square cursor-pointer items-center justify-center rounded-full",
-        disableMagnification && "hover:bg-muted-foreground transition-colors",
+        "flex aspect-square cursor-pointer items-center justify-center rounded-full will-change-transform",
         className
       )}
       {...props}
@@ -123,6 +164,7 @@ const DockIcon = ({
       <div>{children}</div>
     </motion.div>
   )
-}
+})
 DockIcon.displayName = "DockIcon"
+
 export { Dock, DockIcon, dockVariants }

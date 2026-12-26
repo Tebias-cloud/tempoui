@@ -1,146 +1,324 @@
 "use client"
 
-import { useEffect } from "react"
-import { motion } from "framer-motion"
+import React from "react"
 import { Play, Pause, RotateCcw } from "lucide-react"
 import { useTimerStore } from "@/store/useTimerStore"
+import { useTimerEngine } from "@/hooks/useTimerEngine"
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts"
+import { usePerformanceMode } from "@/hooks/usePerformanceMode"
+import { useImmersiveIdle } from "@/hooks/useImmersiveIdle"
+import { ModeSelector } from "@/components/features/ModeSelector"
 import { AnimatedCircularProgressBar } from "@/components/ui/animated-circular-progress-bar"
-import useSound from "use-sound"
+import {
+  playPauseSound,
+  playStartSound,
+  playStepSound,
+  syncAmbientAudio,
+  unlockAudioContext,
+} from "@/lib/audio"
 import { cn } from "@/lib/utils"
 
-export function TimerDisplay() {
-  const { timeLeft, isRunning, theme, isDark, toggleTimer, setTimeLeft, setMode } = useTimerStore()
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const
+const CYCLE_SLOTS = [0, 1, 2, 3] as const
 
-  const [playClick] = useSound("/sounds/click.mp3", { volume: 0.3 })
-  const [playAlarm] = useSound("/sounds/alarm.mp3", { volume: 0.6 })
+interface OdometerDigitProps {
+  digit: number
+  animate: boolean
+}
 
-  useEffect(() => {
-    if (!isRunning) return
-    const intervalId = setInterval(() => {
-      useTimerStore.setState((state) => {
-        if (state.timeLeft <= 1) {
-          clearInterval(intervalId)
-          playAlarm()
-          return { timeLeft: 0, isRunning: false }
-        }
-        return { timeLeft: state.timeLeft - 1 }
-      })
-    }, 1000)
-    return () => clearInterval(intervalId)
-  }, [isRunning, playAlarm])
-
-  const minutes = Math.floor(timeLeft / 60).toString().padStart(2, "0")
-  const seconds = (timeLeft % 60).toString().padStart(2, "0")
-
-  const getThemeColors = () => {
-    if (theme === "zen") return { primary: "#0ea5e9", secondary: isDark ? "rgba(14,165,233,0.25)" : "rgba(14,165,233,0.15)" } 
-    if (theme === "enderman") return { primary: "#d946ef", secondary: isDark ? "rgba(217,70,239,0.25)" : "rgba(217,70,239,0.15)" } 
-    if (theme === "galaxy") return { primary: "#f97316", secondary: isDark ? "rgba(249,115,22,0.25)" : "rgba(249,115,22,0.15)" } 
-    return { primary: "#ffffff", secondary: "rgba(255,255,255,0.20)" }
-  }
-  const { primary, secondary } = getThemeColors()
+/**
+ * Rolling vertical drum (0-9) with soft top/bottom alpha mask.
+ * Wrapped in React.memo so ONLY the individual digit slot whose value changes animates.
+ */
+const OdometerDigit = React.memo(function OdometerDigit({
+  digit,
+  animate,
+}: OdometerDigitProps) {
+  const safeDigit = Number.isFinite(digit) ? Math.min(9, Math.max(0, digit)) : 0
 
   return (
-    <div className="relative flex flex-col items-center justify-center">
-      
-      {/* Selector de Modo: Idéntico al Dock, súper transparente */}
-      <div className={cn(
-        "absolute -top-20 md:-top-24 flex p-1 z-30 rounded-full transition-all duration-1000",
-        "w-[290px] md:w-[320px]", // Ancho fijo para que no parpadee ni salte al hacer clic
-        isDark 
-          ? "bg-white/[0.03] backdrop-blur-md border border-white/[0.08] shadow-none" 
-          : "bg-white/40 backdrop-blur-md border border-white/60 shadow-sm"
-      )}>
-        {[{ label: "Focus", time: 25 }, { label: "Short Break", time: 5 }, { label: "Long Break", time: 15 }].map((m) => {
-          const isActive = timeLeft === m.time * 60;
+    <span
+      className={cn(
+        "relative inline-block h-[1.08em] w-[0.6em] overflow-hidden align-middle",
+        animate && "odometer-mask"
+      )}
+    >
+      <span
+        className={cn(
+          "flex flex-col will-change-transform",
+          animate
+            ? "transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "transition-none"
+        )}
+        style={{
+          transform: `translate3d(0, -${safeDigit * 10}%, 0)`,
+        }}
+      >
+        {DIGITS.map((n) => (
+          <span
+            key={n}
+            aria-hidden={n !== safeDigit}
+            className="flex h-[1.08em] items-center justify-center leading-none"
+          >
+            {n}
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+})
+OdometerDigit.displayName = "OdometerDigit"
+
+/**
+ * Minimalist 4-round Pomodoro cycle indicator (● ● ○ ○) with English micro-label
+ * and hover/focus tooltip. Isolated from per-second `timeLeft` ticks.
+ */
+const CycleIndicator = React.memo(function CycleIndicator() {
+  const completedFocusSessions = useTimerStore(
+    (state) => state.completedFocusSessions
+  )
+  const mode = useTimerStore((state) => state.mode)
+  const isImmersiveIdle = useImmersiveIdle()
+
+  const mod = completedFocusSessions % 4
+  const filledCount =
+    mode === "longBreak" && completedFocusSessions > 0 && mod === 0 ? 4 : mod
+  const currentSessionNumber = Math.min(4, filledCount + 1)
+  const remainingUntilLong = Math.max(0, 4 - filledCount)
+
+  const microLabel =
+    mode === "focus"
+      ? `Focus ${currentSessionNumber} of 4`
+      : mode === "shortBreak"
+        ? "Short Break"
+        : "Long Break"
+
+  const tooltipText =
+    mode === "focus"
+      ? remainingUntilLong === 1
+        ? `Focus ${currentSessionNumber} of 4 · Final session before long break`
+        : `Focus ${currentSessionNumber} of 4 · ${remainingUntilLong - 1} more after this until long break`
+      : mode === "shortBreak"
+        ? `Short Break · ${filledCount} of 4 focus sessions completed`
+        : "Long Break · 4 of 4 completed, cycle resets next"
+
+  return (
+    <div
+      role="status"
+      aria-label={`${microLabel}. ${tooltipText}`}
+      onClick={(e) => e.stopPropagation()}
+      tabIndex={0}
+      className="group/cycle pointer-events-auto absolute top-9 md:top-14 z-20 flex flex-col items-center gap-1.5 rounded-xl px-2.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+    >
+      <span
+        className={cn(
+          "text-[10px] md:text-[11px] font-medium tracking-wider uppercase text-text-muted transition-opacity duration-700 ease-out select-none",
+          isImmersiveIdle ? "opacity-25 group-hover/cycle:opacity-100" : "opacity-85"
+        )}
+      >
+        {microLabel}
+      </span>
+
+      <div className="flex items-center gap-2" aria-hidden="true">
+        {CYCLE_SLOTS.map((slot) => {
+          const isCompleted = slot < filledCount
+          const isCurrentFocus = mode === "focus" && slot === filledCount
+
           return (
-            <button
-              key={m.label}
-              onClick={(e) => { 
-                e.stopPropagation(); playClick(); setMode(m.time); 
-              }}
+            <span
+              key={slot}
               className={cn(
-                "relative flex-1 flex items-center justify-center py-1.5 text-xs font-medium transition-colors duration-500 rounded-full",
-                isActive 
-                  ? (isDark ? 'text-white font-bold drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]' : 'text-slate-900 font-bold') 
-                  : (isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900')
+                "size-2 rounded-full transition-[transform,background-color,border-color] duration-300 ease-out",
+                isCompleted
+                  ? "bg-accent scale-100"
+                  : isCurrentFocus
+                    ? "border border-accent bg-accent/25 scale-105"
+                    : "border border-border-strong bg-transparent scale-95 opacity-70"
               )}
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="active-tab-pill"
-                  className={cn(
-                    "absolute inset-0 rounded-full shadow-sm",
-                    isDark ? "bg-white/10 border border-white/10" : "bg-white/60"
-                  )}
-                  transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                />
-              )}
-              <span className="relative z-10">{m.label}</span>
-            </button>
+            />
           )
         })}
       </div>
 
-      {/* Temporizador Central */}
-      <motion.div
-        className="relative flex cursor-pointer items-center justify-center group"
-        onClick={() => { playClick(); toggleTimer(); }}
-        whileHover={{ scale: 1.01 }} 
-        whileTap={{ scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 200, damping: 25, mass: 0.5 }}
+      {/* Subtle hover/focus tooltip */}
+      <div
+        role="tooltip"
+        className="pointer-events-none absolute top-full mt-1.5 whitespace-nowrap rounded-lg border border-border-default bg-surface-elevated-solid px-2.5 py-1 text-[11px] font-medium text-text-secondary shadow-popover opacity-0 translate-y-1 transition-[opacity,transform] duration-200 ease-out group-hover/cycle:opacity-100 group-hover/cycle:translate-y-0 group-focus-within/cycle:opacity-100 group-focus-within/cycle:translate-y-0"
       >
-        <div className="w-80 h-80 md:w-[450px] md:h-[450px] flex items-center justify-center relative transition-transform duration-700">
-          <AnimatedCircularProgressBar
-            max={timeLeft > 1500 ? timeLeft : 1500}
-            min={0}
-            value={timeLeft}
-            gaugePrimaryColor={primary}
-            gaugeSecondaryColor={secondary}
-            className="w-full h-full opacity-90 transition-opacity duration-500" 
-          />
-        </div>
-
-        {/* NÚMEROS Y CONTROLES */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          
-          <div className={cn(
-            "flex items-center justify-center select-none transition-colors duration-1000",
-            "tabular-nums font-semibold tracking-tighter text-[7.5rem] md:text-[8.5rem]", 
-            isDark 
-              ? "text-white/95 drop-shadow-[0_0_25px_rgba(255,255,255,0.15)]" 
-              : "text-slate-800/90 drop-shadow-[0_4px_20px_rgba(0,0,0,0.08)]" 
-          )}>
-            <span>{minutes}</span>
-            <span className="mx-1 md:mx-2 relative -top-2">:</span>
-            <span>{seconds}</span>
-          </div>
-
-          <div className="absolute bottom-12 md:bottom-20 flex items-center justify-center gap-14 transition-all duration-500 ease-out pointer-events-auto">
-              
-              <button 
-                onClick={(e) => { e.stopPropagation(); playClick(); setTimeLeft(25 * 60); }} 
-                className={cn(
-                  "p-2 transition-all duration-300 hover:-rotate-180 hover:scale-110 active:scale-90",
-                  isDark ? "text-white/70 hover:text-white" : "text-slate-500 hover:text-slate-800"
-                )}
-              >
-                <RotateCcw className="size-7 md:size-8" strokeWidth={1.5} />
-              </button>
-
-              <button 
-                onClick={(e) => { e.stopPropagation(); playClick(); toggleTimer(); }} 
-                className={cn(
-                  "p-2 transition-all duration-300 hover:scale-110 active:scale-90",
-                  isDark ? "text-white/70 hover:text-white" : "text-slate-500 hover:text-slate-800"
-                )}
-              >
-                {isRunning ? <Pause className="size-8 md:size-9" strokeWidth={1.5} /> : <Play className="size-8 md:size-9 ml-1" strokeWidth={1.5} />}
-              </button>
-              
-          </div>
-        </div>
-      </motion.div>
+        {tooltipText}
+      </div>
     </div>
   )
-}
+})
+CycleIndicator.displayName = "CycleIndicator"
+
+/**
+ * Isolated component subscribed ONLY to `timeLeft` for the Rolling Odometer digits.
+ * Progress ring lives in its own isolated rAF component with zero React re-renders per tick.
+ */
+const TimerDigits = React.memo(function TimerDigits() {
+  const timeLeft = useTimerStore((state) => state.timeLeft)
+  const mode = useTimerStore((state) => state.mode)
+  const { isPerformanceMode } = usePerformanceMode()
+
+  const totalMinutes = Math.floor(timeLeft / 60)
+  const totalSeconds = timeLeft % 60
+  const m1 = Math.floor(totalMinutes / 10) % 10
+  const m2 = totalMinutes % 10
+  const s1 = Math.floor(totalSeconds / 10)
+  const s2 = totalSeconds % 10
+  const mHundred = Math.floor(totalMinutes / 100)
+  const animateDigits = !isPerformanceMode
+
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+      <div
+        aria-live="off"
+        aria-label={`${totalMinutes.toString().padStart(2, "0")}:${totalSeconds.toString().padStart(2, "0")}`}
+        data-mode={mode}
+        className="flex items-center justify-center select-none transition-colors duration-300 tabular-nums font-semibold tracking-tighter text-[7rem] md:text-[8.25rem] text-text-primary"
+        style={
+          isPerformanceMode
+            ? undefined
+            : { textShadow: "var(--timer-text-shadow)" }
+        }
+      >
+        <span className="inline-flex items-center">
+          {mHundred > 0 && (
+            <OdometerDigit digit={mHundred} animate={animateDigits} />
+          )}
+          <OdometerDigit digit={m1} animate={animateDigits} />
+          <OdometerDigit digit={m2} animate={animateDigits} />
+        </span>
+        <span className="mx-0.5 md:mx-1 relative -top-1.5 inline-block leading-none">
+          :
+        </span>
+        <span className="inline-flex items-center">
+          <OdometerDigit digit={s1} animate={animateDigits} />
+          <OdometerDigit digit={s2} animate={animateDigits} />
+        </span>
+      </div>
+    </div>
+  )
+})
+TimerDigits.displayName = "TimerDigits"
+
+/**
+ * Isolated action buttons subscribed ONLY to `isRunning`
+ * — never re-renders during countdown ticks or theme changes.
+ */
+const TimerControls = React.memo(function TimerControls() {
+  const isRunning = useTimerStore((state) => state.isRunning)
+  const toggleTimer = useTimerStore((state) => state.toggleTimer)
+  const resetTimer = useTimerStore((state) => state.resetTimer)
+  const { isPerformanceMode } = usePerformanceMode()
+
+  return (
+    <div className="absolute bottom-11 md:bottom-18 flex items-center justify-center gap-10 pointer-events-auto">
+      <button
+        type="button"
+        aria-label="Reset timer"
+        title="Reset timer (R)"
+        onClick={(e) => {
+          e.stopPropagation()
+          unlockAudioContext()
+          playStepSound()
+          resetTimer()
+        }}
+        className="group/reset rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+      >
+        <RotateCcw
+          className={cn(
+            "size-7 md:size-8",
+            !isPerformanceMode &&
+              "transition-transform duration-300 ease-out group-hover/reset:-rotate-180"
+          )}
+          strokeWidth={1.6}
+        />
+      </button>
+
+      <button
+        type="button"
+        aria-label={isRunning ? "Pause timer" : "Start timer"}
+        title={isRunning ? "Pause (Space)" : "Start (Space)"}
+        onClick={(e) => {
+          e.stopPropagation()
+          unlockAudioContext()
+          const willStart = !useTimerStore.getState().isRunning
+          toggleTimer()
+          if (willStart) {
+            playStartSound()
+          } else {
+            playPauseSound()
+          }
+          syncAmbientAudio(true)
+        }}
+        className="rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+      >
+        <span
+          key={isPerformanceMode ? "icon" : isRunning ? "pause" : "play"}
+          className={cn(
+            "inline-flex items-center justify-center",
+            !isPerformanceMode && "animate-icon-pop"
+          )}
+        >
+          {isRunning ? (
+            <Pause className="size-8 md:size-9" strokeWidth={1.6} />
+          ) : (
+            <Play className="size-8 md:size-9 ml-0.5" strokeWidth={1.6} />
+          )}
+        </span>
+      </button>
+    </div>
+  )
+})
+TimerControls.displayName = "TimerControls"
+
+export const TimerDisplay = React.memo(function TimerDisplay() {
+  useTimerEngine()
+  useKeyboardShortcuts()
+
+  const toggleTimer = useTimerStore((state) => state.toggleTimer)
+  const { isPerformanceMode } = usePerformanceMode()
+
+  return (
+    <div className="relative flex flex-col items-center justify-center">
+      <ModeSelector />
+
+      {/* Central Timer Surface (pure CSS transform on hover/active, zero layout thrash) */}
+      <div
+        role="group"
+        aria-label="Pomodoro timer"
+        className={cn(
+          "relative flex cursor-pointer items-center justify-center group will-change-transform",
+          !isPerformanceMode &&
+            "transition-transform duration-200 ease-out hover:scale-[1.012] active:scale-[0.985]"
+        )}
+        onClick={() => {
+          unlockAudioContext()
+          const willStart = !useTimerStore.getState().isRunning
+          toggleTimer()
+          if (willStart) {
+            playStartSound()
+          } else {
+            playPauseSound()
+          }
+          syncAmbientAudio(true)
+        }}
+      >
+        <div className="w-80 h-80 md:w-[450px] md:h-[450px] flex items-center justify-center relative">
+          <AnimatedCircularProgressBar
+            gaugePrimaryColor="var(--accent)"
+            gaugeSecondaryColor="var(--accent-track)"
+            disableTransition={isPerformanceMode}
+            className="w-full h-full opacity-95"
+          />
+        </div>
+        <CycleIndicator />
+        <TimerDigits />
+        <TimerControls />
+      </div>
+    </div>
+  )
+})
+TimerDisplay.displayName = "TimerDisplay"

@@ -1,37 +1,767 @@
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+@theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Semantic Background & Surface Tokens */
+  --color-canvas: var(--bg-canvas);
+  --color-overlay: var(--bg-overlay);
+  --color-surface-glass: var(--surface-glass);
+  --color-surface-glass-solid: var(--surface-glass-solid);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-elevated-solid: var(--surface-elevated-solid);
+  --color-surface-card: var(--surface-card);
+  --color-surface-input: var(--surface-input);
+  --color-surface-control: var(--surface-control);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-control-track: var(--control-track);
+
+  /* Semantic Text Tokens */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  /* Semantic Border Tokens */
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  /* Semantic Accent Tokens */
+  --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-ring: var(--accent-ring);
+  --color-accent-track: var(--accent-track);
+
+  /* Utility Tokens */
+  --color-sun: var(--icon-sun);
+
+  /* Semantic Elevation / Shadow Tokens */
+  --shadow-surface: var(--elev-surface);
+  --shadow-popover: var(--elev-popover);
+  --shadow-modal: var(--elev-modal);
+  --shadow-card: var(--elev-card);
+  --shadow-control: var(--elev-control);
+  --shadow-input: var(--elev-input);
+  --shadow-accent: var(--elev-accent);
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   DARK MODE — Semantic Base + 5 Themes (Zen, Nocturne, Ember, Matcha, Paper)
+   ========================================================================== */
+:root,
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  /* Zen Ocean (Dark default) */
+  --bg-canvas: #060d15;
+  --bg-overlay: rgba(2, 6, 14, 0.70);
+  --surface-glass: rgba(12, 22, 34, 0.68);
+  --surface-glass-solid: #0c1622;
+  --surface-elevated: rgba(13, 22, 34, 0.94);
+  --surface-elevated-solid: #0e1825;
+  --surface-card: rgba(255, 255, 255, 0.038);
+  --surface-input: rgba(255, 255, 255, 0.065);
+  --surface-control: rgba(255, 255, 255, 0.055);
+  --surface-hover: rgba(255, 255, 255, 0.09);
+  --surface-active: rgba(255, 255, 255, 0.13);
+  --control-track: rgba(255, 255, 255, 0.18);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #c2cdd9;
+  --text-muted: #8b9bb0;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --accent: #56c4f2;
+  --accent-solid: #1577a3;
+  --accent-solid-hover: #1d8ec0;
+  --accent-foreground: #f8fafc;
+  --accent-ring: rgba(86, 196, 242, 0.45);
+  --accent-track: rgba(86, 196, 242, 0.20);
+
+  /* Volumetric Aurora Orbs (Zen Ocean Dark — calm nocturnal depth) */
+  --orb-1: rgba(20, 118, 165, 0.22);
+  --orb-2: rgba(56, 189, 248, 0.13);
+  --orb-3: rgba(13, 148, 136, 0.14);
+  --biome-primary: rgba(125, 211, 252, 0.55);
+  --biome-secondary: rgba(56, 189, 248, 0.35);
+  --biome-highlight: rgba(125, 211, 252, 0.14);
+  --icon-sun: #fbbf24;
+  --timer-text-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+
+  --elev-surface: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+  --elev-popover: 0 18px 40px -10px rgba(0, 0, 0, 0.72);
+  --elev-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.80);
+  --elev-card: none;
+  --elev-control: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --elev-input: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --elev-accent: 0 4px 14px -2px rgba(21, 119, 163, 0.45);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Nocturne (internal ID: enderman) — Dark */
+[data-mode="dark"][data-theme="enderman"] {
+  --bg-canvas: #0a0612;
+  --surface-glass: rgba(20, 13, 33, 0.70);
+  --surface-glass-solid: #140d21;
+  --surface-elevated: rgba(19, 12, 31, 0.94);
+  --surface-elevated-solid: #150e23;
+  --accent: #d694ff;
+  --accent-solid: #8b3fd6;
+  --accent-solid-hover: #a055eb;
+  --accent-ring: rgba(214, 148, 255, 0.45);
+  --accent-track: rgba(214, 148, 255, 0.20);
+  --orb-1: rgba(139, 63, 214, 0.32);
+  --orb-2: rgba(99, 102, 241, 0.22);
+  --orb-3: rgba(192, 38, 211, 0.18);
+  --biome-primary: #d896ff;
+  --biome-secondary: #a855f7;
+  --biome-highlight: #f5e1ff;
+  --elev-accent: 0 4px 14px -2px rgba(139, 63, 214, 0.45);
+}
+
+/* Ember (internal ID: galaxy) — Dark */
+[data-mode="dark"][data-theme="galaxy"] {
+  --bg-canvas: #0f0806;
+  --surface-glass: rgba(28, 16, 12, 0.72);
+  --surface-glass-solid: #1c100c;
+  --surface-elevated: rgba(25, 15, 11, 0.94);
+  --surface-elevated-solid: #1a100c;
+  --accent: #f69256;
+  --accent-solid: #c94e1c;
+  --accent-solid-hover: #df5e29;
+  --accent-ring: rgba(246, 146, 86, 0.45);
+  --accent-track: rgba(246, 146, 86, 0.20);
+  --orb-1: rgba(217, 83, 31, 0.34);
+  --orb-2: rgba(245, 158, 11, 0.20);
+  --orb-3: rgba(180, 56, 36, 0.24);
+  --biome-primary: #fb923c;
+  --biome-secondary: #ea580c;
+  --biome-highlight: #fde68a;
+  --elev-accent: 0 4px 14px -2px rgba(201, 78, 28, 0.45);
+}
+
+/* Matcha — Dark */
+[data-mode="dark"][data-theme="matcha"] {
+  --bg-canvas: #070e0a;
+  --surface-glass: rgba(14, 24, 18, 0.72);
+  --surface-glass-solid: #0e1812;
+  --surface-elevated: rgba(13, 23, 17, 0.94);
+  --surface-elevated-solid: #0e1912;
+  --accent: #7ec492;
+  --accent-solid: #347049;
+  --accent-solid-hover: #41875a;
+  --accent-ring: rgba(126, 196, 146, 0.45);
+  --accent-track: rgba(126, 196, 146, 0.20);
+  --orb-1: rgba(52, 112, 73, 0.28);
+  --orb-2: rgba(126, 196, 146, 0.16);
+  --orb-3: rgba(163, 177, 138, 0.14);
+  --biome-primary: rgba(142, 208, 160, 0.20);
+  --biome-secondary: rgba(196, 219, 170, 0.14);
+  --biome-highlight: rgba(226, 242, 208, 0.16);
+  --elev-accent: 0 4px 14px -2px rgba(52, 112, 73, 0.45);
+}
+
+/* Paper — Dark (matte editorial charcoal & warm ivory) */
+[data-mode="dark"][data-theme="paper"] {
+  --bg-canvas: #111110;
+  --surface-glass: rgba(27, 26, 24, 0.76);
+  --surface-glass-solid: #1b1a18;
+  --surface-elevated: rgba(24, 24, 22, 0.95);
+  --surface-elevated-solid: #191917;
+  --text-primary: #efede8;
+  --text-secondary: #beb9af;
+  --text-muted: #8c877d;
+  --accent: #d4cec3;
+  --accent-solid: #57534e;
+  --accent-solid-hover: #6c6760;
+  --accent-foreground: #faf9f6;
+  --accent-ring: rgba(212, 206, 195, 0.42);
+  --accent-track: rgba(212, 206, 195, 0.18);
+  --orb-1: rgba(214, 211, 204, 0.13);
+  --orb-2: rgba(168, 162, 152, 0.10);
+  --orb-3: rgba(120, 113, 108, 0.10);
+  --elev-accent: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   LIGHT MODE — Restful Tinted Paper & Stone Palettes (Zero Pure #FFFFFF)
+   ========================================================================== */
+[data-mode="light"] {
+  color-scheme: light;
+
+  /* Zen Ocean (Light — coastal mist blue-stone) */
+  --bg-canvas: #e5edf1;
+  --bg-overlay: rgba(20, 30, 42, 0.28);
+  --surface-glass: rgba(242, 246, 248, 0.84);
+  --surface-glass-solid: #f2f6f8;
+  --surface-elevated: rgba(245, 248, 250, 0.96);
+  --surface-elevated-solid: #f4f7f9;
+  --surface-card: #ebf1f5;
+  --surface-input: #f7fafb;
+  --surface-control: #f7fafb;
+  --surface-hover: rgba(20, 36, 52, 0.065);
+  --surface-active: #f7fafb;
+  --control-track: #c5d2dc;
+
+  --text-primary: #1a2430;
+  --text-secondary: #485869;
+  --text-muted: #657688;
+
+  --border-subtle: rgba(20, 36, 52, 0.085);
+  --border-default: rgba(20, 36, 52, 0.14);
+  --border-strong: rgba(20, 36, 52, 0.24);
+
+  --accent: #186b91;
+  --accent-solid: #186b91;
+  --accent-solid-hover: #135776;
+  --accent-foreground: #f7fafb;
+  --accent-ring: rgba(24, 107, 145, 0.34);
+  --accent-track: rgba(24, 107, 145, 0.17);
+
+  /* Volumetric Aurora Orbs (Zen Ocean Light) */
+  --orb-1: rgba(56, 152, 196, 0.26);
+  --orb-2: rgba(94, 194, 214, 0.22);
+  --orb-3: rgba(148, 197, 218, 0.24);
+  --biome-primary: #186b91;
+  --biome-secondary: #3289b0;
+  --biome-highlight: rgba(242, 248, 252, 0.72);
+  --icon-sun: #b4690e;
+  --timer-text-shadow: 0 3px 14px rgba(20, 36, 52, 0.06);
+
+  --elev-surface: 0 8px 26px -6px rgba(20, 32, 46, 0.10), 0 2px 6px -1px rgba(20, 32, 46, 0.05);
+  --elev-popover: 0 16px 36px -8px rgba(20, 32, 46, 0.14), 0 4px 12px -2px rgba(20, 32, 46, 0.06);
+  --elev-modal: 0 24px 56px -12px rgba(20, 32, 46, 0.18), 0 8px 20px -6px rgba(20, 32, 46, 0.08);
+  --elev-card: 0 1px 2px rgba(20, 32, 46, 0.04);
+  --elev-control: 0 1px 3px rgba(20, 32, 46, 0.08), 0 1px 1px rgba(20, 32, 46, 0.04);
+  --elev-input: inset 0 1px 2px rgba(20, 32, 46, 0.05);
+  --elev-accent: 0 4px 14px -2px rgba(24, 107, 145, 0.28);
+}
+
+/* Nocturne (internal ID: enderman) — Light (soft dusty lavender mist) */
+[data-mode="light"][data-theme="enderman"] {
+  --bg-canvas: #ebe6f2;
+  --surface-glass: rgba(245, 241, 250, 0.84);
+  --surface-glass-solid: #f5f1fa;
+  --surface-elevated: rgba(247, 244, 251, 0.96);
+  --surface-elevated-solid: #f6f3fa;
+  --surface-card: #efeaf6;
+  --surface-input: #f9f7fc;
+  --surface-control: #f9f7fc;
+  --surface-active: #f9f7fc;
+  --control-track: #ccc4dc;
+  --text-primary: #221b2e;
+  --text-secondary: #534868;
+  --text-muted: #726787;
+  --accent: #7339be;
+  --accent-solid: #7339be;
+  --accent-solid-hover: #5e2c9e;
+  --accent-ring: rgba(115, 57, 190, 0.34);
+  --accent-track: rgba(115, 57, 190, 0.17);
+  --orb-1: rgba(139, 92, 214, 0.24);
+  --orb-2: rgba(167, 139, 250, 0.22);
+  --orb-3: rgba(192, 132, 226, 0.20);
+  --biome-primary: #7c3aed;
+  --biome-secondary: #9333ea;
+  --biome-highlight: #5b21b6;
+  --elev-accent: 0 4px 14px -2px rgba(115, 57, 190, 0.28);
+}
+
+/* Ember (internal ID: galaxy) — Light (warm sunset terracotta & apricot sand) */
+[data-mode="light"][data-theme="galaxy"] {
+  --bg-canvas: #eed8c7;
+  --surface-glass: rgba(248, 236, 226, 0.86);
+  --surface-glass-solid: #f8ece2;
+  --surface-elevated: rgba(250, 240, 231, 0.96);
+  --surface-elevated-solid: #faf0e7;
+  --surface-card: #f2e0d2;
+  --surface-input: #fbf4ec;
+  --surface-control: #fbf4ec;
+  --surface-active: #fbf4ec;
+  --control-track: #d6bba8;
+  --text-primary: #2b1a12;
+  --text-secondary: #634637;
+  --text-muted: #826150;
+  --border-subtle: rgba(64, 32, 16, 0.095);
+  --border-default: rgba(64, 32, 16, 0.16);
+  --border-strong: rgba(64, 32, 16, 0.27);
+  --accent: #bf481b;
+  --accent-solid: #bf481b;
+  --accent-solid-hover: #9e3913;
+  --accent-ring: rgba(191, 72, 27, 0.34);
+  --accent-track: rgba(191, 72, 27, 0.19);
+  --orb-1: rgba(232, 102, 46, 0.30);
+  --orb-2: rgba(245, 164, 80, 0.28);
+  --orb-3: rgba(198, 76, 52, 0.22);
+  --biome-primary: #c2491d;
+  --biome-secondary: #d97706;
+  --biome-highlight: #9a3412;
+  --elev-accent: 0 4px 14px -2px rgba(191, 72, 27, 0.30);
+}
+
+/* Matcha — Light (botanical sage washi paper) */
+[data-mode="light"][data-theme="matcha"] {
+  --bg-canvas: #e5ebe1;
+  --surface-glass: rgba(242, 246, 239, 0.85);
+  --surface-glass-solid: #f2f6ef;
+  --surface-elevated: rgba(245, 248, 243, 0.96);
+  --surface-elevated-solid: #f4f7f1;
+  --surface-card: #ebf0e7;
+  --surface-input: #f7faf5;
+  --surface-control: #f7faf5;
+  --surface-active: #f7faf5;
+  --control-track: #c4d1be;
+  --text-primary: #1a281e;
+  --text-secondary: #465b4c;
+  --text-muted: #647a6a;
+  --border-subtle: rgba(24, 46, 30, 0.085);
+  --border-default: rgba(24, 46, 30, 0.14);
+  --border-strong: rgba(24, 46, 30, 0.25);
+  --accent: #386949;
+  --accent-solid: #386949;
+  --accent-solid-hover: #2b5339;
+  --accent-ring: rgba(56, 105, 73, 0.34);
+  --accent-track: rgba(56, 105, 73, 0.18);
+  --orb-1: rgba(86, 150, 104, 0.28);
+  --orb-2: rgba(154, 188, 138, 0.26);
+  --orb-3: rgba(208, 206, 152, 0.24);
+  --biome-primary: rgba(68, 122, 84, 0.20);
+  --biome-secondary: rgba(114, 158, 116, 0.18);
+  --biome-highlight: rgba(254, 246, 214, 0.72);
+  --elev-accent: 0 4px 14px -2px rgba(56, 105, 73, 0.28);
+}
+
+/* Paper — Light (calm neutral archival stone / editorial e-ink, distinct from Ember) */
+[data-mode="light"][data-theme="paper"] {
+  --bg-canvas: #e5e4e0;
+  --surface-glass: rgba(242, 241, 238, 0.86);
+  --surface-glass-solid: #f2f1ee;
+  --surface-elevated: rgba(245, 244, 241, 0.96);
+  --surface-elevated-solid: #f4f3f0;
+  --surface-card: #ecebe7;
+  --surface-input: #f7f6f4;
+  --surface-control: #f7f6f4;
+  --surface-active: #f7f6f4;
+  --control-track: #c9c7c0;
+  --text-primary: #1e1e1c;
+  --text-secondary: #504f4a;
+  --text-muted: #706e67;
+  --border-subtle: rgba(30, 30, 28, 0.085);
+  --border-default: rgba(30, 30, 28, 0.145);
+  --border-strong: rgba(30, 30, 28, 0.26);
+  --accent: #44423d;
+  --accent-solid: #3b3935;
+  --accent-solid-hover: #292825;
+  --accent-foreground: #f7f6f3;
+  --accent-ring: rgba(68, 66, 61, 0.32);
+  --accent-track: rgba(68, 66, 61, 0.15);
+  --orb-1: rgba(245, 243, 237, 0.72);
+  --orb-2: rgba(182, 180, 173, 0.28);
+  --orb-3: rgba(148, 147, 140, 0.20);
+  --elev-accent: 0 4px 14px -2px rgba(30, 30, 28, 0.22);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow: hidden; /* Prevent scrolling for the immersive experience */
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow: hidden;
 }
 
-/* Base transitions for theme switching */
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 1000ms;
+/* Prevent theme transition flash during initial hydration */
+html:not([data-hydrated="true"]) *,
+html:not([data-hydrated="true"]) *::before,
+html:not([data-hydrated="true"]) *::after {
+  transition: none !important;
 }
 
-/* Custom scrollbar for better aesthetics */
+/* Static ultra-fine analog film grain (cached SVG tile, 0ms ongoing GPU cost) */
+.film-grain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.028;
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+[data-mode="light"] .film-grain-layer {
+  opacity: 0.025;
+}
+
+/* Soft vertical fade mask for Rolling Odometer digits */
+.odometer-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   GPU-Only Organic Volumetric Atmosphere Keyframes (transform + opacity only)
+   ========================================================================== */
+@keyframes aurora-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes aurora-drift-b {
+  0%,
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.04);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+    opacity: 0.98;
+  }
+}
+
+@keyframes aurora-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0%, 4%, 0) scale(0.98);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(3%, -5%, 0) scale(1.07);
+    opacity: 0.94;
+  }
+}
+
+@keyframes ambient-breath {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Subtle GPU-only micro-animations for primary interactions */
+@keyframes icon-pop {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   5 Differentiated Biomes — Strictly GPU transform + opacity (ZERO Canvas/Filter)
+   ========================================================================== */
+
+/* Ender: floating void particles (3 organic drift trajectories) */
+@keyframes ender-float-a {
+  0% {
+    transform: translate3d(0, 26px, 0) scale(0.82);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--mote-op, 0.65);
+  }
+  55% {
+    transform: translate3d(16px, -22px, 0) scale(1.06);
+    opacity: var(--mote-op, 0.65);
+  }
+  85% {
+    opacity: calc(var(--mote-op, 0.65) * 0.7);
+  }
+  100% {
+    transform: translate3d(-10px, -68px, 0) scale(0.76);
+    opacity: 0;
+  }
+}
+
+@keyframes ender-float-b {
+  0% {
+    transform: translate3d(0, 20px, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--mote-op, 0.55);
+  }
+  50% {
+    transform: translate3d(-18px, -18px, 0) scale(1.05);
+    opacity: var(--mote-op, 0.55);
+  }
+  100% {
+    transform: translate3d(12px, -58px, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes ender-glint {
+  0%,
+  100% {
+    transform: scale(0.45) rotate(0deg);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(1) rotate(12deg);
+    opacity: 0.85;
+  }
+  65% {
+    transform: scale(0.6) rotate(24deg);
+    opacity: 0.2;
+  }
+}
+
+@keyframes ender-comet {
+  0% {
+    transform: rotate(212deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.85;
+  }
+  32% {
+    opacity: 0.6;
+  }
+  44%,
+  100% {
+    transform: rotate(212deg) translate3d(-780px, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Ember: irregular rising micro-embers */
+@keyframes ember-rise-a {
+  0% {
+    transform: translate3d(0, 18vh, 0) scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    opacity: var(--ember-op, 0.78);
+  }
+  48% {
+    transform: translate3d(22px, -22vh, 0) scale(1.05);
+    opacity: var(--ember-op, 0.78);
+  }
+  82% {
+    transform: translate3d(-14px, -56vh, 0) scale(0.8);
+    opacity: calc(var(--ember-op, 0.78) * 0.5);
+  }
+  100% {
+    transform: translate3d(8px, -78vh, 0) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes ember-rise-b {
+  0% {
+    transform: translate3d(0, 14vh, 0) scale(0.75);
+    opacity: 0;
+  }
+  16% {
+    opacity: var(--ember-op, 0.7);
+  }
+  52% {
+    transform: translate3d(-26px, -26vh, 0) scale(1);
+    opacity: var(--ember-op, 0.7);
+  }
+  84% {
+    transform: translate3d(16px, -58vh, 0) scale(0.72);
+    opacity: calc(var(--ember-op, 0.7) * 0.45);
+  }
+  100% {
+    transform: translate3d(-8px, -80vh, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Zen Ocean: living water concentric ripples + gentle caustic sway */
+@keyframes zen-ripple-wave {
+  0%,
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.96);
+    opacity: var(--ripple-op, 0.18);
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale(1.045);
+    opacity: calc(var(--ripple-op, 0.18) * 1.45);
+  }
+}
+
+@keyframes zen-caustic-glide {
+  0%,
+  100% {
+    transform: translate3d(-5%, 0, 0) scaleX(0.96);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(5%, 1.5%, 0) scaleX(1.05);
+    opacity: 0.55;
+  }
+}
+
+/* Matcha: komorebi filtered sunlight beams */
+@keyframes komorebi-sway-a {
+  0%,
+  100% {
+    transform: rotate(-26deg) translate3d(-3%, -2%, 0) scaleY(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(-23deg) translate3d(4%, 2%, 0) scaleY(1.05);
+    opacity: 0.92;
+  }
+}
+
+@keyframes komorebi-sway-b {
+  0%,
+  100% {
+    transform: rotate(-30deg) translate3d(3%, 2%, 0) scaleY(1.03);
+    opacity: 0.48;
+  }
+  50% {
+    transform: rotate(-27deg) translate3d(-4%, -2%, 0) scaleY(0.97);
+    opacity: 0.85;
+  }
+}
+
+.animate-aurora-a {
+  animation: aurora-drift-a 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-aurora-b {
+  animation: aurora-drift-b 28s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-aurora-c {
+  animation: aurora-drift-c 32s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-breath {
+  animation: ambient-breath 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-icon-pop {
+  animation: icon-pop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ender-a {
+  animation-name: ender-float-a;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ender-b {
+  animation-name: ender-float-b;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ender-glint {
+  animation-name: ender-glint;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ender-comet {
+  animation-name: ender-comet;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.animate-ember-a {
+  animation-name: ember-rise-a;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ember-b {
+  animation-name: ember-rise-b;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-zen-ripple {
+  animation-name: zen-ripple-wave;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.animate-zen-caustic {
+  animation: zen-caustic-glide 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-komorebi-a {
+  animation: komorebi-sway-a 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-komorebi-b {
+  animation: komorebi-sway-b 27s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-aurora-c,
+  .animate-ambient-breath,
+  .animate-icon-pop,
+  .animate-ender-a,
+  .animate-ender-b,
+  .animate-ender-glint,
+  .animate-ender-comet,
+  .animate-ember-a,
+  .animate-ember-b,
+  .animate-zen-ripple,
+  .animate-zen-caustic,
+  .animate-komorebi-a,
+  .animate-komorebi-b {
+    animation: none !important;
+  }
+}
+
+/* Custom scrollbar using semantic border token */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -41,24 +771,11 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(155, 155, 155, 0.5);
+  background: var(--border-strong);
   border-radius: 10px;
 }
 
-/* Utility for glassmorphism */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.glass-dark {
-  background: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* Force smooth rendering for hardware acceleration */
+/* Force smooth font rendering */
 * {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

@@ -1,57 +1,67 @@
 "use client"
 
+import React, { useSyncExternalStore } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { useTimerStore } from "@/store/useTimerStore"
-import { Ripple } from "@/components/ui/ripple"
-import { Particles } from "@/components/ui/particles"
-import { Meteors } from "@/components/ui/meteors"
-import { DotPattern } from "@/components/ui/dot-pattern"
-import { motion, AnimatePresence } from "framer-motion"
+import { usePerformanceMode } from "@/hooks/usePerformanceMode"
+import { AmbientBiomes } from "@/components/layout/AmbientBiomes"
 import { cn } from "@/lib/utils"
 
-export function BackgroundLayer() {
-  const { theme, isDark } = useTimerStore()
+const subscribeNoop = () => () => {}
+
+export const BackgroundLayer = React.memo(function BackgroundLayer() {
+  const theme = useTimerStore((state) => state.theme)
+  const isDark = useTimerStore((state) => state.isDark)
+  const isRunning = useTimerStore((state) => state.isRunning)
+  const { isPerformanceMode } = usePerformanceMode()
+
+  // Wait for client mount so persisted theme renders directly without SSR flash
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  )
+
+  if (!isClient) {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+      />
+    )
+  }
+
+  if (isPerformanceMode) {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+      >
+        <AmbientBiomes theme={theme} animate={false} isRunning={false} />
+      </div>
+    )
+  }
 
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        key={theme + (isDark ? 'dark' : 'light')}
-        initial={{ opacity: 0, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
+        key={`${theme}-${isDark ? "dark" : "light"}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="absolute inset-0 z-0 pointer-events-none overflow-hidden will-change-[opacity]"
       >
-        {theme === 'zen' && (
-          <Ripple 
-            mainCircleSize={250} 
-            mainCircleOpacity={isDark ? 0.35 : 0.4} 
-            className={isDark ? "text-sky-400" : "text-sky-500"} 
-          />
-        )}
-        
-        {theme === 'enderman' && (
-          <Particles 
-            color={isDark ? "#d8b4fe" : "#9333ea"} 
-            quantity={isDark ? 250 : 150} 
-            size={1} 
-            staticity={40} 
-            className="absolute inset-0 opacity-100" 
-          />
-        )}
-
-        {theme === 'galaxy' && (
-          <>
-            <Meteors number={6} /> 
-            <DotPattern 
-              glow 
-              className={isDark ? "text-white/25" : "text-black/5"} 
-              width={60} 
-              height={60} 
-              cr={1} 
-            />
-          </>
-        )}
+        <div
+          className={cn(
+            "absolute inset-0",
+            isRunning && theme !== "paper" && "animate-ambient-breath"
+          )}
+        >
+          <AmbientBiomes theme={theme} animate isRunning={isRunning} />
+        </div>
       </motion.div>
     </AnimatePresence>
   )
-}
+})
+BackgroundLayer.displayName = "BackgroundLayer"

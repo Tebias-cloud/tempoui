@@ -26,7 +26,7 @@ export const BackgroundLayer = React.memo(function BackgroundLayer() {
     return (
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-canvas"
       />
     )
   }
@@ -35,7 +35,7 @@ export const BackgroundLayer = React.memo(function BackgroundLayer() {
     return (
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-canvas"
       >
         <AmbientBiomes theme={theme} animate={false} isRunning={false} />
       </div>
@@ -50,7 +50,7 @@ export const BackgroundLayer = React.memo(function BackgroundLayer() {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden will-change-[opacity]"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden will-change-[opacity]"
       >
         <div
           className={cn(

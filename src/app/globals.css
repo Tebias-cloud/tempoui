@@ -368,11 +368,26 @@
   --elev-accent: 0 4px 14px -2px rgba(30, 30, 28, 0.22);
 }
 
+html {
+  background-color: var(--bg-canvas);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  overflow-x: clip;
+}
+
 body {
   color: var(--text-primary);
-  background-color: var(--bg-canvas);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  overflow: hidden;
+  overflow-y: hidden;
 }
 
 /* Prevent theme transition flash during initial hydration */

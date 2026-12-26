@@ -52,7 +52,7 @@ export const DockPopover = React.memo(function DockPopover({
       exit={isPerformanceMode ? undefined : { opacity: 0, y: 6, scale: 0.96 }}
       transition={{ duration: 0.16, ease: "easeOut" }}
       className={cn(
-        "absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[60] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-7.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl border border-border-default text-text-primary shadow-popover will-change-transform",
+        "tempo-dock-popover absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-[60] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-7.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl border border-border-default text-text-primary shadow-popover will-change-transform",
         isPerformanceMode
           ? "bg-surface-elevated-solid"
           : "bg-surface-elevated backdrop-blur-md",

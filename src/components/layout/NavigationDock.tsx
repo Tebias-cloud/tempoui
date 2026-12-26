@@ -258,7 +258,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
           }
         }}
         className={cn(
-          "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-10 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)] will-change-transform transition-opacity duration-700 ease-out",
+          "tempo-dock-container fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-10 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)] will-change-[opacity] transition-opacity duration-700 ease-out",
           shouldDimDock ? "opacity-15 hover:opacity-100" : "opacity-100"
         )}
       >

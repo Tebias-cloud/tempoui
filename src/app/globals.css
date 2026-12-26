@@ -780,3 +780,94 @@ html:not([data-hydrated="true"]) *::after {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* ==========================================================================
+   Responsive Ring Sizing & Landscape Mobile (short viewport <= 500px height)
+   ========================================================================== */
+.tempo-ring-shell {
+  container-type: inline-size;
+  width: min(82vw, 52dvh, 20rem);
+  height: min(82vw, 52dvh, 20rem);
+}
+
+@media (min-width: 640px) {
+  .tempo-ring-shell {
+    width: min(80vw, 54dvh, 21rem);
+    height: min(80vw, 54dvh, 21rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .tempo-ring-shell {
+    width: min(450px, 60dvh);
+    height: min(450px, 60dvh);
+  }
+}
+
+/* Mobile landscape & short wide screens: switch to balanced 2-column layout
+   (ring on left, ModeSelector + NavigationDock stacked on right) with zero overlap */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tempo-shell {
+    padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(1.25rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1.25rem, env(safe-area-inset-right)) !important;
+  }
+
+  .tempo-stage {
+    display: grid !important;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "timer mode"
+      "timer dock";
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    column-gap: clamp(1.5rem, 5vw, 3.75rem) !important;
+    row-gap: 1.5rem !important;
+  }
+
+  .tempo-timer-slot {
+    grid-area: timer;
+  }
+
+  .tempo-mode-slot {
+    grid-area: mode;
+    justify-self: center;
+    align-self: end;
+  }
+
+  .tempo-dock-slot {
+    grid-area: dock;
+    justify-self: center;
+    align-self: start;
+  }
+
+  .tempo-ring-shell {
+    width: min(78dvh, 42vw, 310px) !important;
+    height: min(78dvh, 42vw, 310px) !important;
+  }
+
+  .tempo-mode-selector {
+    width: min(304px, 46vw) !important;
+  }
+
+  .tempo-dock-container {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    translate: none !important;
+    max-width: min(312px, 46vw) !important;
+  }
+
+  .tempo-dock-popover {
+    position: fixed !important;
+    left: auto !important;
+    right: max(1rem, env(safe-area-inset-right)) !important;
+    bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    translate: none !important;
+    margin-bottom: 0 !important;
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+}

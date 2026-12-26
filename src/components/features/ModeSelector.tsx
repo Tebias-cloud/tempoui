@@ -25,7 +25,7 @@ export const ModeSelector = React.memo(function ModeSelector() {
     <div
       data-immersive-idle={isImmersiveIdle ? "true" : "false"}
       className={cn(
-        "absolute -top-18 sm:-top-20 md:-top-24 flex p-1 z-30 rounded-full border border-border-default shadow-surface transition-[opacity,background-color,border-color] duration-700 ease-out",
+        "tempo-mode-selector relative flex p-1 z-30 rounded-full border border-border-default shadow-surface transition-[opacity,background-color,border-color] duration-700 ease-out",
         "w-[min(296px,calc(100vw-2rem))] md:w-[328px]",
         isImmersiveIdle ? "opacity-15 hover:opacity-100" : "opacity-100",
         isPerformanceMode

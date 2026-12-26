@@ -1,13 +1,33 @@
 import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
+import { applyThemeToDocument } from "@/lib/theme"
+import {
+  pauseTimerClock,
+  resetTimerClock,
+  startTimerClock,
+} from "@/lib/timerClock"
 
-export type ThemeType = "zen" | "enderman" | "galaxy"
+export type ThemeType = "zen" | "enderman" | "galaxy" | "matcha" | "paper"
 export type TimerMode = "focus" | "shortBreak" | "longBreak"
 
 export interface TimerDurations {
   focus: number
   shortBreak: number
   longBreak: number
+}
+
+export type AmbientChannel = "brownNoise" | "rain" | "vinyl"
+
+export interface AmbientMix {
+  brownNoise: number
+  rain: number
+  vinyl: number
+}
+
+export const DEFAULT_AMBIENT_MIX: AmbientMix = {
+  brownNoise: 0.35,
+  rain: 0,
+  vinyl: 0,
 }
 
 export const DEFAULT_DURATIONS: TimerDurations = {
@@ -57,6 +77,7 @@ interface TimerState {
   completedFocusSessions: number
   volume: number
   isMuted: boolean
+  ambientMix: AmbientMix
   notificationsEnabled: boolean
   autoStartNext: boolean
   /**
@@ -76,6 +97,7 @@ interface TimerState {
   resetSettings: () => void
   setVolume: (volume: number) => void
   toggleMute: () => void
+  setAmbientLevel: (channel: AmbientChannel, level: number) => void
   setNotificationsEnabled: (enabled: boolean) => void
   setAutoStartNext: (enabled: boolean) => void
   setPerformanceMode: (enabled: boolean | null) => void
@@ -94,39 +116,70 @@ export const useTimerStore = create<TimerState>()(
       completedFocusSessions: 0,
       volume: 0.7,
       isMuted: false,
+      ambientMix: { ...DEFAULT_AMBIENT_MIX },
       notificationsEnabled: false,
       autoStartNext: false,
       performanceMode: null,
 
-      setTheme: (theme) => set({ theme }),
-      toggleColorMode: () => set((state) => ({ isDark: !state.isDark })),
+      setTheme: (theme) =>
+        set((state) => {
+          applyThemeToDocument(theme, state.isDark)
+          return { theme }
+        }),
+      toggleColorMode: () =>
+        set((state) => {
+          const nextIsDark = !state.isDark
+          applyThemeToDocument(state.theme, nextIsDark)
+          return { isDark: nextIsDark }
+        }),
 
       toggleTimer: () =>
         set((state) => {
-          if (!state.isRunning && state.timeLeft <= 0) {
-            return {
-              timeLeft: state.durations[state.mode] * 60,
-              isRunning: true,
-            }
+          if (state.isRunning) {
+            pauseTimerClock()
+            return { isRunning: false }
           }
-          return { isRunning: !state.isRunning }
+          const nextTimeLeft =
+            state.timeLeft <= 0 ? state.durations[state.mode] * 60 : state.timeLeft
+          if (state.timeLeft <= 0) {
+            resetTimerClock()
+          }
+          startTimerClock(nextTimeLeft)
+          return {
+            timeLeft: nextTimeLeft,
+            isRunning: true,
+          }
         }),
 
-      setIsRunning: (isRunning) => set({ isRunning }),
+      setIsRunning: (isRunning) =>
+        set((state) => {
+          if (isRunning && !state.isRunning) {
+            startTimerClock(state.timeLeft)
+          } else if (!isRunning && state.isRunning) {
+            pauseTimerClock()
+          }
+          return { isRunning }
+        }),
       setTimeLeft: (time) => set({ timeLeft: Math.max(0, Math.floor(time)) }),
 
       setMode: (mode) =>
-        set((state) => ({
-          mode,
-          timeLeft: state.durations[mode] * 60,
-          isRunning: false,
-        })),
+        set((state) => {
+          resetTimerClock()
+          return {
+            mode,
+            timeLeft: state.durations[mode] * 60,
+            isRunning: false,
+          }
+        }),
 
       resetTimer: () =>
-        set((state) => ({
-          timeLeft: state.durations[state.mode] * 60,
-          isRunning: false,
-        })),
+        set((state) => {
+          resetTimerClock()
+          return {
+            timeLeft: state.durations[state.mode] * 60,
+            isRunning: false,
+          }
+        }),
 
       updateDurations: (partial) =>
         set((state) => {
@@ -152,8 +205,11 @@ export const useTimerStore = create<TimerState>()(
           let nextTimeLeft = state.timeLeft
           if (activeModeChanged) {
             if (!state.isRunning) {
+              resetTimerClock()
               nextTimeLeft = nextMaxSeconds
             } else if (state.timeLeft > nextMaxSeconds) {
+              resetTimerClock()
+              startTimerClock(nextMaxSeconds)
               nextTimeLeft = nextMaxSeconds
             }
           }
@@ -165,14 +221,24 @@ export const useTimerStore = create<TimerState>()(
         }),
 
       resetSettings: () =>
-        set((state) => ({
-          durations: { ...DEFAULT_DURATIONS },
-          autoStartNext: false,
-          performanceMode: null,
-          timeLeft: state.isRunning
-            ? Math.min(state.timeLeft, DEFAULT_DURATIONS[state.mode] * 60)
-            : DEFAULT_DURATIONS[state.mode] * 60,
-        })),
+        set((state) => {
+          const nextDurationSeconds = DEFAULT_DURATIONS[state.mode] * 60
+          const nextTimeLeft = state.isRunning
+            ? Math.min(state.timeLeft, nextDurationSeconds)
+            : nextDurationSeconds
+          if (!state.isRunning || nextTimeLeft !== state.timeLeft) {
+            resetTimerClock()
+            if (state.isRunning) {
+              startTimerClock(nextTimeLeft)
+            }
+          }
+          return {
+            durations: { ...DEFAULT_DURATIONS },
+            autoStartNext: false,
+            performanceMode: null,
+            timeLeft: nextTimeLeft,
+          }
+        }),
 
       setVolume: (volume) =>
         set(() => {
@@ -194,6 +260,14 @@ export const useTimerStore = create<TimerState>()(
           return { isMuted: true }
         }),
 
+      setAmbientLevel: (channel, level) =>
+        set((state) => ({
+          ambientMix: {
+            ...state.ambientMix,
+            [channel]: clampVolume(level),
+          },
+        })),
+
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
       setAutoStartNext: (enabled) => set({ autoStartNext: enabled }),
       setPerformanceMode: (enabled) => set({ performanceMode: enabled }),
@@ -212,11 +286,17 @@ export const useTimerStore = create<TimerState>()(
         }
 
         const nextDurationMinutes = state.durations[nextMode]
+        const nextSeconds = nextDurationMinutes * 60
         const autoStarted = state.autoStartNext
+
+        resetTimerClock()
+        if (autoStarted) {
+          startTimerClock(nextSeconds)
+        }
 
         set({
           mode: nextMode,
-          timeLeft: nextDurationMinutes * 60,
+          timeLeft: nextSeconds,
           isRunning: autoStarted,
           completedFocusSessions: nextCompletedFocus,
         })
@@ -231,8 +311,13 @@ export const useTimerStore = create<TimerState>()(
     }),
     {
       name: "tempo-storage",
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          applyThemeToDocument(state.theme, state.isDark)
+        }
+      },
       migrate: (persistedState: unknown) => {
         if (!persistedState || typeof persistedState !== "object") {
           return persistedState as TimerState
@@ -260,12 +345,21 @@ export const useTimerStore = create<TimerState>()(
         const performanceMode =
           typeof state.performanceMode === "boolean" ? state.performanceMode : null
 
+        const ambientMix: AmbientMix = {
+          brownNoise: clampVolume(
+            state.ambientMix?.brownNoise ?? DEFAULT_AMBIENT_MIX.brownNoise
+          ),
+          rain: clampVolume(state.ambientMix?.rain ?? DEFAULT_AMBIENT_MIX.rain),
+          vinyl: clampVolume(state.ambientMix?.vinyl ?? DEFAULT_AMBIENT_MIX.vinyl),
+        }
+
         return {
           ...state,
           mode,
           durations,
           volume: clampVolume(state.volume ?? 0.7),
           isMuted: Boolean(state.isMuted ?? false),
+          ambientMix,
           notificationsEnabled: Boolean(state.notificationsEnabled ?? false),
           autoStartNext: Boolean(state.autoStartNext ?? false),
           performanceMode,
@@ -279,6 +373,7 @@ export const useTimerStore = create<TimerState>()(
         timeLeft: state.timeLeft,
         volume: state.volume,
         isMuted: state.isMuted,
+        ambientMix: state.ambientMix,
         notificationsEnabled: state.notificationsEnabled,
         autoStartNext: state.autoStartNext,
         performanceMode: state.performanceMode,

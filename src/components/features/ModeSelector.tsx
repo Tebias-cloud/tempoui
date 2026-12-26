@@ -7,42 +7,40 @@ import {
   type TimerMode,
 } from "@/store/useTimerStore"
 import { usePerformanceMode } from "@/hooks/usePerformanceMode"
-import { playClickSound } from "@/lib/audio"
+import { useImmersiveIdle } from "@/hooks/useImmersiveIdle"
+import { playStepSound } from "@/lib/audio"
 import { cn } from "@/lib/utils"
 
 const TIMER_MODES: TimerMode[] = ["focus", "shortBreak", "longBreak"]
 
 export const ModeSelector = React.memo(function ModeSelector() {
   const mode = useTimerStore((state) => state.mode)
-  const isDark = useTimerStore((state) => state.isDark)
   const setMode = useTimerStore((state) => state.setMode)
   const { isPerformanceMode } = usePerformanceMode()
+  const isImmersiveIdle = useImmersiveIdle()
 
   const activeIndex = Math.max(0, TIMER_MODES.indexOf(mode))
 
   return (
     <div
+      data-immersive-idle={isImmersiveIdle ? "true" : "false"}
       className={cn(
-        "absolute -top-20 md:-top-24 flex p-1 z-30 rounded-full transition-colors duration-300",
-        "w-[290px] md:w-[320px]",
-        isDark
-          ? isPerformanceMode
-            ? "bg-zinc-900/90 border border-white/10"
-            : "bg-white/[0.05] backdrop-blur-md border border-white/[0.08]"
-          : isPerformanceMode
-            ? "bg-white/95 border border-slate-200/80 shadow-sm"
-            : "bg-white/60 backdrop-blur-md border border-white/70 shadow-sm"
+        "absolute -top-20 md:-top-24 flex p-1 z-30 rounded-full border border-border-default shadow-surface transition-[opacity,background-color,border-color] duration-700 ease-out",
+        "w-[296px] md:w-[328px]",
+        isImmersiveIdle ? "opacity-15 hover:opacity-100" : "opacity-100",
+        isPerformanceMode
+          ? "bg-surface-glass-solid"
+          : "bg-surface-glass backdrop-blur-md"
       )}
     >
       {/* Pure GPU transform sliding pill — avoids Framer Motion layoutId measurement */}
       <div className="pointer-events-none absolute inset-1" aria-hidden="true">
         <div
           className={cn(
-            "h-full w-1/3 rounded-full shadow-sm will-change-transform",
+            "h-full w-1/3 rounded-full border border-border-subtle bg-surface-active shadow-control will-change-transform",
             isPerformanceMode
               ? "transition-none"
-              : "transition-transform duration-200 ease-out",
-            isDark ? "bg-white/12 border border-white/10" : "bg-white/80"
+              : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           )}
           style={{
             transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
@@ -56,20 +54,17 @@ export const ModeSelector = React.memo(function ModeSelector() {
           <button
             key={m}
             type="button"
+            aria-pressed={isActive}
             onClick={(e) => {
               e.stopPropagation()
-              playClickSound()
+              playStepSound()
               setMode(m)
             }}
             className={cn(
-              "relative z-10 flex-1 flex items-center justify-center py-1.5 text-xs font-medium transition-colors duration-200 rounded-full",
+              "relative z-10 flex-1 flex items-center justify-center py-1.5 text-xs transition-[transform,color] duration-200 ease-out active:scale-[0.96] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
               isActive
-                ? isDark
-                  ? "text-white font-bold"
-                  : "text-slate-900 font-bold"
-                : isDark
-                  ? "text-slate-300 hover:text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                ? "text-text-primary font-semibold"
+                : "text-text-secondary font-medium hover:text-text-primary"
             )}
           >
             {MODE_LABELS[m]}

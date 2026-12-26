@@ -11,8 +11,7 @@ import {
   type TimerMode,
 } from "@/store/useTimerStore"
 import { usePerformanceMode } from "@/hooks/usePerformanceMode"
-import { getThemeAccent } from "@/lib/theme"
-import { playClickSound } from "@/lib/audio"
+import { playStepSound, playToggleSound } from "@/lib/audio"
 import { cn } from "@/lib/utils"
 
 interface SettingsModalProps {
@@ -24,8 +23,6 @@ const MODES: TimerMode[] = ["focus", "shortBreak", "longBreak"]
 export const SettingsModal = React.memo(function SettingsModal({
   onClose,
 }: SettingsModalProps) {
-  const theme = useTimerStore((state) => state.theme)
-  const isDark = useTimerStore((state) => state.isDark)
   const durations = useTimerStore((state) => state.durations)
   const autoStartNext = useTimerStore((state) => state.autoStartNext)
   const updateDurations = useTimerStore((state) => state.updateDurations)
@@ -40,8 +37,6 @@ export const SettingsModal = React.memo(function SettingsModal({
     shortBreak: String(durations.shortBreak),
     longBreak: String(durations.longBreak),
   })
-
-  const accent = getThemeAccent(theme)
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -77,7 +72,7 @@ export const SettingsModal = React.memo(function SettingsModal({
   }
 
   const handleStep = (mode: TimerMode, delta: number) => {
-    playClickSound()
+    playStepSound()
     const { min, max } = DURATION_LIMITS[mode]
     const current = durations[mode]
     const next = Math.min(max, Math.max(min, current + delta))
@@ -86,7 +81,7 @@ export const SettingsModal = React.memo(function SettingsModal({
   }
 
   const handleReset = () => {
-    playClickSound()
+    playStepSound()
     resetSettings()
     setDrafts({
       focus: String(DEFAULT_DURATIONS.focus),
@@ -106,14 +101,8 @@ export const SettingsModal = React.memo(function SettingsModal({
       transition={{ duration: 0.14, ease: "easeOut" }}
       onClick={onClose}
       className={cn(
-        "fixed inset-0 z-[60] flex items-center justify-center p-4",
-        isDark
-          ? isPerformanceMode
-            ? "bg-black/70"
-            : "bg-black/55 backdrop-blur-sm"
-          : isPerformanceMode
-            ? "bg-slate-900/35"
-            : "bg-slate-900/20 backdrop-blur-sm"
+        "fixed inset-0 z-[60] flex items-center justify-center p-4 bg-overlay",
+        !isPerformanceMode && "backdrop-blur-sm"
       )}
     >
       <motion.div
@@ -121,24 +110,15 @@ export const SettingsModal = React.memo(function SettingsModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.16, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
-        className={cn(
-          "w-full max-w-md rounded-3xl border p-6 shadow-xl transition-colors duration-200 will-change-transform",
-          isDark
-            ? isPerformanceMode
-              ? "border-white/12 bg-zinc-950 text-white"
-              : "border-white/10 bg-zinc-950/90 backdrop-blur-md text-white"
-            : isPerformanceMode
-              ? "border-slate-200 bg-white text-slate-900"
-              : "border-white/80 bg-white/92 backdrop-blur-md text-slate-900"
-        )}
+        className="w-full max-w-md rounded-3xl border border-border-default bg-surface-elevated-solid p-6 text-text-primary shadow-modal transition-colors duration-200 will-change-transform"
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between pb-4 mb-5 border-b border-border-subtle">
           <div className="flex items-center gap-2.5">
-            <SlidersHorizontal className={cn("size-5", accent.icon)} />
+            <SlidersHorizontal className="size-5 text-accent" />
             <h2
               id="tempo-settings-title"
-              className="text-base font-semibold tracking-tight"
+              className="text-base font-semibold tracking-tight text-text-primary"
             >
               Timer Settings
             </h2>
@@ -146,16 +126,11 @@ export const SettingsModal = React.memo(function SettingsModal({
           <button
             type="button"
             onClick={() => {
-              playClickSound()
+              playStepSound()
               onClose()
             }}
             aria-label="Close settings"
-            className={cn(
-              "rounded-full p-1.5 transition-colors",
-              isDark
-                ? "text-white/60 hover:bg-white/10 hover:text-white"
-                : "text-slate-500 hover:bg-slate-900/10 hover:text-slate-900"
-            )}
+            className="rounded-full p-1.5 text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             <X className="size-4" />
           </button>
@@ -163,12 +138,7 @@ export const SettingsModal = React.memo(function SettingsModal({
 
         {/* Durations Section */}
         <div className="space-y-3">
-          <p
-            className={cn(
-              "text-xs font-medium uppercase tracking-wider",
-              isDark ? "text-white/45" : "text-slate-500"
-            )}
-          >
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
             Cycle Durations (minutes)
           </p>
 
@@ -179,26 +149,16 @@ export const SettingsModal = React.memo(function SettingsModal({
               return (
                 <div
                   key={mode}
-                  className={cn(
-                    "flex items-center justify-between rounded-2xl border px-4 py-3",
-                    isDark
-                      ? "border-white/[0.08] bg-white/[0.03]"
-                      : "border-slate-200/80 bg-slate-50/80"
-                  )}
+                  className="flex items-center justify-between rounded-2xl border border-border-subtle bg-surface-card px-4 py-3 shadow-card"
                 >
                   <div>
                     <label
                       htmlFor={`duration-${mode}`}
-                      className="text-sm font-medium block"
+                      className="text-sm font-medium text-text-primary block"
                     >
                       {MODE_LABELS[mode]}
                     </label>
-                    <span
-                      className={cn(
-                        "text-[11px]",
-                        isDark ? "text-white/40" : "text-slate-500"
-                      )}
-                    >
+                    <span className="text-[11px] text-text-muted">
                       {min}–{max} min
                     </span>
                   </div>
@@ -209,12 +169,7 @@ export const SettingsModal = React.memo(function SettingsModal({
                       onClick={() => handleStep(mode, -1)}
                       disabled={current <= min}
                       aria-label={`Decrease ${MODE_LABELS[mode]} minutes`}
-                      className={cn(
-                        "flex size-8 items-center justify-center rounded-xl border transition-colors disabled:opacity-30",
-                        isDark
-                          ? "border-white/10 bg-white/5 text-white/80 hover:bg-white/10"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                      )}
+                      className="flex size-8 items-center justify-center rounded-xl border border-border-default bg-surface-control text-text-primary shadow-control transition-[transform,color,background-color,border-color] duration-150 ease-out hover:border-border-strong hover:bg-surface-hover hover:scale-105 active:scale-92 disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                     >
                       <Minus className="size-3.5" />
                     </button>
@@ -232,13 +187,7 @@ export const SettingsModal = React.memo(function SettingsModal({
                           e.currentTarget.blur()
                         }
                       }}
-                      className={cn(
-                        "w-14 rounded-xl border px-2 py-1.5 text-center text-sm font-semibold tabular-nums outline-none focus:ring-2",
-                        accent.ring,
-                        isDark
-                          ? "border-white/10 bg-white/[0.06] text-white"
-                          : "border-slate-200 bg-white text-slate-900"
-                      )}
+                      className="w-14 rounded-xl border border-border-default bg-surface-input px-2 py-1.5 text-center text-sm font-semibold tabular-nums text-text-primary shadow-input outline-none transition-colors hover:border-border-strong focus:border-accent focus:ring-2 focus:ring-accent-ring"
                     />
 
                     <button
@@ -246,12 +195,7 @@ export const SettingsModal = React.memo(function SettingsModal({
                       onClick={() => handleStep(mode, 1)}
                       disabled={current >= max}
                       aria-label={`Increase ${MODE_LABELS[mode]} minutes`}
-                      className={cn(
-                        "flex size-8 items-center justify-center rounded-xl border transition-colors disabled:opacity-30",
-                        isDark
-                          ? "border-white/10 bg-white/5 text-white/80 hover:bg-white/10"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                      )}
+                      className="flex size-8 items-center justify-center rounded-xl border border-border-default bg-surface-control text-text-primary shadow-control transition-[transform,color,background-color,border-color] duration-150 ease-out hover:border-border-strong hover:bg-surface-hover hover:scale-105 active:scale-92 disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                     >
                       <Plus className="size-3.5" />
                     </button>
@@ -265,22 +209,12 @@ export const SettingsModal = React.memo(function SettingsModal({
         {/* Toggles Section */}
         <div className="mt-5 space-y-2.5">
           {/* Auto-start toggle */}
-          <div
-            className={cn(
-              "flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5",
-              isDark
-                ? "border-white/[0.08] bg-white/[0.03]"
-                : "border-slate-200/80 bg-slate-50/80"
-            )}
-          >
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface-card px-4 py-3.5 shadow-card">
             <div>
-              <p className="text-sm font-medium">Auto-start next cycle</p>
-              <p
-                className={cn(
-                  "text-xs mt-0.5",
-                  isDark ? "text-white/45" : "text-slate-500"
-                )}
-              >
+              <p className="text-sm font-medium text-text-primary">
+                Auto-start next cycle
+              </p>
+              <p className="text-xs mt-0.5 text-text-secondary">
                 Automatically begin the next break or focus session
               </p>
             </div>
@@ -291,21 +225,20 @@ export const SettingsModal = React.memo(function SettingsModal({
               aria-checked={autoStartNext}
               aria-label="Toggle auto-start next cycle"
               onClick={() => {
-                playClickSound()
-                setAutoStartNext(!autoStartNext)
+                const next = !autoStartNext
+                playToggleSound(next)
+                setAutoStartNext(next)
               }}
               className={cn(
-                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200",
+                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 autoStartNext
-                  ? accent.toggleBg
-                  : isDark
-                    ? "bg-white/15"
-                    : "bg-slate-300"
+                  ? "border-transparent bg-accent-solid"
+                  : "border-border-subtle bg-control-track"
               )}
             >
               <span
                 className={cn(
-                  "inline-block size-4 transform rounded-full bg-white shadow-sm transition-transform duration-200",
+                  "inline-block size-4 transform rounded-full bg-accent-foreground shadow-control transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   autoStartNext ? "translate-x-6" : "translate-x-1"
                 )}
               />
@@ -313,27 +246,15 @@ export const SettingsModal = React.memo(function SettingsModal({
           </div>
 
           {/* Performance Mode / Reduce Motion toggle */}
-          <div
-            className={cn(
-              "flex items-center justify-between gap-4 rounded-2xl border px-4 py-3.5",
-              isDark
-                ? "border-white/[0.08] bg-white/[0.03]"
-                : "border-slate-200/80 bg-slate-50/80"
-            )}
-          >
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface-card px-4 py-3.5 shadow-card">
             <div>
               <div className="flex items-center gap-1.5">
-                <Zap className={cn("size-3.5", accent.icon)} />
-                <p className="text-sm font-medium">
+                <Zap className="size-3.5 text-accent" />
+                <p className="text-sm font-medium text-text-primary">
                   Performance Mode / Reduce motion
                 </p>
               </div>
-              <p
-                className={cn(
-                  "text-xs mt-0.5",
-                  isDark ? "text-white/45" : "text-slate-500"
-                )}
-              >
+              <p className="text-xs mt-0.5 text-text-secondary">
                 {systemReducedMotion
                   ? "Disables particles, blur and motion (system preference active)"
                   : "Instantly disables particles, heavy blur and animations"}
@@ -346,21 +267,20 @@ export const SettingsModal = React.memo(function SettingsModal({
               aria-checked={isPerformanceMode}
               aria-label="Toggle performance mode and reduce motion"
               onClick={() => {
-                playClickSound()
-                setPerformanceMode(!isPerformanceMode)
+                const next = !isPerformanceMode
+                playToggleSound(next)
+                setPerformanceMode(next)
               }}
               className={cn(
-                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200",
+                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 isPerformanceMode
-                  ? accent.toggleBg
-                  : isDark
-                    ? "bg-white/15"
-                    : "bg-slate-300"
+                  ? "border-transparent bg-accent-solid"
+                  : "border-border-subtle bg-control-track"
               )}
             >
               <span
                 className={cn(
-                  "inline-block size-4 transform rounded-full bg-white shadow-sm transition-transform duration-200",
+                  "inline-block size-4 transform rounded-full bg-accent-foreground shadow-control transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   isPerformanceMode ? "translate-x-6" : "translate-x-1"
                 )}
               />
@@ -369,16 +289,11 @@ export const SettingsModal = React.memo(function SettingsModal({
         </div>
 
         {/* Footer */}
-        <div className="mt-6 flex items-center justify-between gap-3">
+        <div className="mt-6 pt-4 border-t border-border-subtle flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleReset}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors",
-              isDark
-                ? "text-white/55 hover:bg-white/10 hover:text-white"
-                : "text-slate-500 hover:bg-slate-200/70 hover:text-slate-900"
-            )}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-text-secondary transition-[transform,color,background-color,border-color] duration-150 ease-out hover:border-border-subtle hover:bg-surface-hover hover:text-text-primary active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             <RotateCcw className="size-3.5" />
             Reset defaults
@@ -387,16 +302,25 @@ export const SettingsModal = React.memo(function SettingsModal({
           <button
             type="button"
             onClick={() => {
-              playClickSound()
+              playStepSound()
               onClose()
             }}
-            className={cn(
-              "rounded-xl px-5 py-2 text-xs font-semibold shadow-sm transition-colors",
-              accent.buttonBg
-            )}
+            className="rounded-xl bg-accent-solid px-5 py-2 text-xs font-semibold text-accent-foreground shadow-accent transition-[transform,background-color,box-shadow] duration-150 ease-out hover:bg-accent-solid-hover hover:scale-[1.02] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
           >
             Done
           </button>
+        </div>
+
+        {/* Subtle Maker Credit */}
+        <div className="mt-4 pt-3 border-t border-border-subtle/70 text-center">
+          <a
+            href="https://tebdev.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded text-xs text-text-muted transition-colors duration-200 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+          >
+            Crafted by TebDev ↗
+          </a>
         </div>
       </motion.div>
     </motion.div>

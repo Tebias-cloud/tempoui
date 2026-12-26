@@ -1,34 +1,41 @@
 "use client"
 
+import { useEffect } from "react"
 import { MotionConfig } from "framer-motion"
 import { useTimerStore } from "@/store/useTimerStore"
 import { usePerformanceMode } from "@/hooks/usePerformanceMode"
 import { TimerDisplay } from "@/components/features/TimerDisplay"
-import { SmoothCursor } from "@/components/ui/smooth-cursor"
 import { BackgroundLayer } from "@/components/layout/BackgroundLayer"
 import { NavigationDock } from "@/components/layout/NavigationDock"
-import { getPageBackgroundClass } from "@/lib/theme"
+import { applyThemeToDocument } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 export default function TempoUI() {
-  const theme = useTimerStore((state) => state.theme)
-  const isDark = useTimerStore((state) => state.isDark)
   const { isPerformanceMode } = usePerformanceMode()
+
+  // Sync persisted DOM attributes and unlock smooth transitions after first paint
+  useEffect(() => {
+    const { theme, isDark } = useTimerStore.getState()
+    applyThemeToDocument(theme, isDark)
+    const rafId = window.requestAnimationFrame(() => {
+      document.documentElement.dataset.hydrated = "true"
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [])
 
   return (
     <MotionConfig reducedMotion={isPerformanceMode ? "always" : "user"}>
       <main
         className={cn(
-          "relative h-screen w-full flex flex-col items-center justify-center overflow-hidden",
-          isPerformanceMode ? "transition-none" : "transition-colors duration-500",
-          getPageBackgroundClass(theme, isDark)
+          "relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-canvas text-text-primary",
+          isPerformanceMode ? "transition-none" : "transition-colors duration-300"
         )}
       >
-        {/* Precision cursor disabled in performance mode or touch devices */}
-        {!isPerformanceMode && <SmoothCursor />}
-
         {/* Isolated Modular Background system */}
         <BackgroundLayer />
+
+        {/* Static ultra-fine film grain (2-3% opacity, cached SVG tile, 0 GPU cost) */}
+        <div aria-hidden="true" className="film-grain-layer" />
 
         {/* Main Feature: Timer */}
         <div className="relative z-10 w-full flex justify-center">

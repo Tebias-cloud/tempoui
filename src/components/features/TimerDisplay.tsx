@@ -108,7 +108,7 @@ const CycleIndicator = React.memo(function CycleIndicator() {
       aria-label={`${microLabel}. ${tooltipText}`}
       onClick={(e) => e.stopPropagation()}
       tabIndex={0}
-      className="group/cycle pointer-events-auto absolute top-9 md:top-14 z-20 flex flex-col items-center gap-1.5 rounded-xl px-2.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+      className="group/cycle pointer-events-auto absolute top-8 sm:top-9 md:top-14 z-20 flex flex-col items-center gap-1.5 rounded-xl px-2.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
     >
       <span
         className={cn(
@@ -143,7 +143,7 @@ const CycleIndicator = React.memo(function CycleIndicator() {
       {/* Subtle hover/focus tooltip */}
       <div
         role="tooltip"
-        className="pointer-events-none absolute top-full mt-1.5 whitespace-nowrap rounded-lg border border-border-default bg-surface-elevated-solid px-2.5 py-1 text-[11px] font-medium text-text-secondary shadow-popover opacity-0 translate-y-1 transition-[opacity,transform] duration-200 ease-out group-hover/cycle:opacity-100 group-hover/cycle:translate-y-0 group-focus-within/cycle:opacity-100 group-focus-within/cycle:translate-y-0"
+        className="pointer-events-none absolute top-full mt-1.5 max-w-[calc(100vw-3rem)] whitespace-normal text-center sm:whitespace-nowrap rounded-lg border border-border-default bg-surface-elevated-solid px-2.5 py-1 text-[11px] font-medium text-text-secondary shadow-popover opacity-0 translate-y-1 transition-[opacity,transform] duration-200 ease-out group-hover/cycle:opacity-100 group-hover/cycle:translate-y-0 group-focus-within/cycle:opacity-100 group-focus-within/cycle:translate-y-0"
       >
         {tooltipText}
       </div>
@@ -176,7 +176,7 @@ const TimerDigits = React.memo(function TimerDigits() {
         aria-live="off"
         aria-label={`${totalMinutes.toString().padStart(2, "0")}:${totalSeconds.toString().padStart(2, "0")}`}
         data-mode={mode}
-        className="flex items-center justify-center select-none transition-colors duration-300 tabular-nums font-semibold tracking-tighter text-[7rem] md:text-[8.25rem] text-text-primary"
+        className="flex items-center justify-center select-none transition-colors duration-300 tabular-nums font-semibold tracking-tighter text-[clamp(4.25rem,18.5vw,5.25rem)] md:text-[8.25rem] text-text-primary"
         style={
           isPerformanceMode
             ? undefined
@@ -214,7 +214,7 @@ const TimerControls = React.memo(function TimerControls() {
   const { isPerformanceMode } = usePerformanceMode()
 
   return (
-    <div className="absolute bottom-11 md:bottom-18 flex items-center justify-center gap-10 pointer-events-auto">
+    <div className="absolute bottom-7 sm:bottom-11 md:bottom-18 flex items-center justify-center gap-8 sm:gap-10 pointer-events-auto">
       <button
         type="button"
         aria-label="Reset timer"
@@ -225,7 +225,7 @@ const TimerControls = React.memo(function TimerControls() {
           playStepSound()
           resetTimer()
         }}
-        className="group/reset rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+        className="group/reset inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
       >
         <RotateCcw
           className={cn(
@@ -253,7 +253,7 @@ const TimerControls = React.memo(function TimerControls() {
           }
           syncAmbientAudio(true)
         }}
-        className="rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+        className="inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full p-2.5 text-text-secondary transition-[transform,color,background-color] duration-200 ease-out hover:bg-surface-hover hover:text-text-primary hover:scale-110 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
       >
         <span
           key={isPerformanceMode ? "icon" : isRunning ? "pause" : "play"}
@@ -306,7 +306,7 @@ export const TimerDisplay = React.memo(function TimerDisplay() {
           syncAmbientAudio(true)
         }}
       >
-        <div className="w-80 h-80 md:w-[450px] md:h-[450px] flex items-center justify-center relative">
+        <div className="w-[min(82vw,20rem)] h-[min(82vw,20rem)] sm:w-80 sm:h-80 md:w-[450px] md:h-[450px] flex items-center justify-center relative">
           <AnimatedCircularProgressBar
             gaugePrimaryColor="var(--accent)"
             gaugeSecondaryColor="var(--accent-track)"

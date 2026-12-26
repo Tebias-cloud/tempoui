@@ -48,7 +48,7 @@ export const VolumePopover = React.memo(function VolumePopover() {
   return (
     <div>
       {/* Master Volume */}
-      <div className="flex items-center justify-between mb-2.5">
+      <div className="flex items-center justify-between mb-1.5 sm:mb-2.5">
         <button
           type="button"
           data-autofocus="true"
@@ -62,7 +62,7 @@ export const VolumePopover = React.memo(function VolumePopover() {
             }
           }}
           aria-label={isMuted ? "Unmute sound" : "Mute sound"}
-          className="inline-flex items-center gap-2 rounded-lg border border-transparent px-2 py-1 text-xs font-medium text-text-primary transition-colors hover:border-border-subtle hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+          className="inline-flex min-h-[44px] sm:min-h-[32px] items-center gap-2 rounded-lg border border-transparent px-2 py-2 sm:py-1 text-xs font-medium text-text-primary transition-colors hover:border-border-subtle hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
         >
           <VolumeIcon className="size-4 text-accent" />
           <span>{effectiveVolume === 0 ? "Muted" : "Master"}</span>
@@ -72,29 +72,31 @@ export const VolumePopover = React.memo(function VolumePopover() {
         </span>
       </div>
 
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={1}
-        value={volumePercent}
-        aria-label="Master volume"
-        onChange={(e) => {
-          unlockAudioContext()
-          setVolume(Number(e.target.value) / 100)
-          syncAmbientAudio(true)
-        }}
-        onPointerUp={() => {
-          if (useTimerStore.getState().volume > 0) {
-            playStepSound()
-          }
-        }}
-        style={{ accentColor: "var(--accent)" }}
-        className="h-1.5 w-full cursor-pointer rounded-full bg-control-track outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
-      />
+      <div className="py-1.5 sm:py-0">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={volumePercent}
+          aria-label="Master volume"
+          onChange={(e) => {
+            unlockAudioContext()
+            setVolume(Number(e.target.value) / 100)
+            syncAmbientAudio(true)
+          }}
+          onPointerUp={() => {
+            if (useTimerStore.getState().volume > 0) {
+              playStepSound()
+            }
+          }}
+          style={{ accentColor: "var(--accent)" }}
+          className="h-2 sm:h-1.5 w-full cursor-pointer rounded-full bg-control-track outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+        />
+      </div>
 
       {/* ASMR Ambient Mixer */}
-      <div className="mt-4 pt-3.5 border-t border-border-subtle space-y-3">
+      <div className="mt-3.5 sm:mt-4 pt-3.5 border-t border-border-subtle space-y-2 sm:space-y-3">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
           Ambient Soundscape
         </p>
@@ -103,7 +105,7 @@ export const VolumePopover = React.memo(function VolumePopover() {
           const level = Math.round(ambientMix[id] * 100)
           const isActive = level > 0 && !isMuted && volume > 0
           return (
-            <div key={id} className="space-y-1.5">
+            <div key={id} className="space-y-1">
               <div className="flex items-center justify-between text-xs">
                 <button
                   type="button"
@@ -114,7 +116,7 @@ export const VolumePopover = React.memo(function VolumePopover() {
                     syncAmbientAudio(true)
                     playToggleSound(nextLevel > 0)
                   }}
-                  className="inline-flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring rounded"
+                  className="inline-flex min-h-[44px] sm:min-h-[26px] items-center gap-2 pr-2 text-text-secondary hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring rounded"
                 >
                   <Icon
                     className={cn(
@@ -131,21 +133,23 @@ export const VolumePopover = React.memo(function VolumePopover() {
                 </span>
               </div>
 
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={level}
-                aria-label={`${label} volume`}
-                onChange={(e) => {
-                  unlockAudioContext()
-                  setAmbientLevel(id, Number(e.target.value) / 100)
-                  syncAmbientAudio(true)
-                }}
-                style={{ accentColor: "var(--accent)" }}
-                className="h-1 w-full cursor-pointer rounded-full bg-control-track outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
-              />
+              <div className="py-1 sm:py-0">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={level}
+                  aria-label={`${label} volume`}
+                  onChange={(e) => {
+                    unlockAudioContext()
+                    setAmbientLevel(id, Number(e.target.value) / 100)
+                    syncAmbientAudio(true)
+                  }}
+                  style={{ accentColor: "var(--accent)" }}
+                  className="h-1.5 sm:h-1 w-full cursor-pointer rounded-full bg-control-track outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+                />
+              </div>
             </div>
           )
         })}

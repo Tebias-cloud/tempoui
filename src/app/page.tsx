@@ -27,7 +27,7 @@ export default function TempoUI() {
     <MotionConfig reducedMotion={isPerformanceMode ? "always" : "user"}>
       <main
         className={cn(
-          "relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-canvas text-text-primary",
+          "relative min-h-dvh w-full flex flex-col items-center justify-center overflow-x-hidden overflow-y-hidden bg-canvas text-text-primary pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pt-0 md:pb-0",
           isPerformanceMode ? "transition-none" : "transition-colors duration-300"
         )}
       >

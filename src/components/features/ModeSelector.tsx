@@ -25,8 +25,8 @@ export const ModeSelector = React.memo(function ModeSelector() {
     <div
       data-immersive-idle={isImmersiveIdle ? "true" : "false"}
       className={cn(
-        "absolute -top-20 md:-top-24 flex p-1 z-30 rounded-full border border-border-default shadow-surface transition-[opacity,background-color,border-color] duration-700 ease-out",
-        "w-[296px] md:w-[328px]",
+        "absolute -top-18 sm:-top-20 md:-top-24 flex p-1 z-30 rounded-full border border-border-default shadow-surface transition-[opacity,background-color,border-color] duration-700 ease-out",
+        "w-[min(296px,calc(100vw-2rem))] md:w-[328px]",
         isImmersiveIdle ? "opacity-15 hover:opacity-100" : "opacity-100",
         isPerformanceMode
           ? "bg-surface-glass-solid"
@@ -61,7 +61,7 @@ export const ModeSelector = React.memo(function ModeSelector() {
               setMode(m)
             }}
             className={cn(
-              "relative z-10 flex-1 flex items-center justify-center py-1.5 text-xs transition-[transform,color] duration-200 ease-out active:scale-[0.96] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+              "relative z-10 flex-1 flex items-center justify-center min-h-[44px] sm:min-h-[34px] py-2 sm:py-1.5 px-1 text-xs transition-[transform,color] duration-200 ease-out active:scale-[0.96] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
               isActive
                 ? "text-text-primary font-semibold"
                 : "text-text-secondary font-medium hover:text-text-primary"

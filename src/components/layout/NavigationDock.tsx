@@ -226,7 +226,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
       ariaLabel="Audio and soundscape settings"
       role="region"
       autoFocusFirst={popoverAutoFocus}
-      className="w-72 p-4"
+      className="w-[min(18rem,calc(100vw-2rem))] p-4"
     >
       <VolumePopover />
     </DockPopover>
@@ -237,7 +237,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
       ariaLabel="Theme selection"
       role="menu"
       autoFocusFirst={popoverAutoFocus}
-      className="w-56 p-1.5"
+      className="w-[min(14.5rem,calc(100vw-2rem))] p-1.5"
     >
       <ThemeSelector onClose={handleCloseTheme} />
     </DockPopover>
@@ -258,7 +258,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
           }
         }}
         className={cn(
-          "fixed bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1.5rem)] will-change-transform transition-opacity duration-700 ease-out",
+          "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-10 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)] will-change-transform transition-opacity duration-700 ease-out",
           shouldDimDock ? "opacity-15 hover:opacity-100" : "opacity-100"
         )}
       >
@@ -288,14 +288,15 @@ export const NavigationDock = React.memo(function NavigationDock() {
         {isPerformanceMode ? (
           activePopoverNode
         ) : (
-          <AnimatePresence>{activePopoverNode}</AnimatePresence>
+          <AnimatePresence mode="wait">{activePopoverNode}</AnimatePresence>
         )}
 
         <Dock
-          direction="bottom"
+          direction="middle"
+          iconSize={44}
           disableMagnification={isPerformanceMode}
           className={cn(
-            "transition-colors duration-300 px-3.5 sm:px-5 py-2 h-[64px] border-border-default shadow-surface",
+            "transition-colors duration-300 px-2.5 sm:px-5 py-2 h-[64px] gap-1 sm:gap-2 border-border-default shadow-surface",
             isPerformanceMode
               ? "bg-surface-glass-solid"
               : "bg-surface-glass backdrop-blur-md"
@@ -311,14 +312,14 @@ export const NavigationDock = React.memo(function NavigationDock() {
               }}
               aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
               title={isDark ? "Light mode" : "Dark mode"}
-              className="group/mode rounded-full p-2 transition-[transform,background-color] duration-150 ease-out hover:bg-surface-hover active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+              className="group/mode inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full transition-[transform,background-color] duration-150 ease-out hover:bg-surface-hover active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
             >
               <Sun className="hidden dark:block text-sun size-[22px] transition-transform duration-200 ease-out group-hover/mode:rotate-12" />
               <Moon className="block dark:hidden text-text-primary size-[22px] transition-transform duration-200 ease-out group-hover/mode:-rotate-12" />
             </button>
           </DockIcon>
 
-          <div className="w-px h-7 mx-1 sm:mx-1.5 self-center bg-border-subtle" />
+          <div className="w-px h-7 mx-0.5 sm:mx-1.5 self-center bg-border-subtle" />
 
           {/* Volume Control */}
           <DockIcon className="transition-transform active:scale-90">
@@ -332,7 +333,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
               aria-haspopup="true"
               title={`Audio & Soundscape (${volumePercent}% · M to mute)`}
               className={cn(
-                "relative rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                "relative inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 isVolumeOpen
                   ? "bg-surface-hover text-accent"
                   : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
@@ -359,7 +360,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
                   : "Notifications off"
               }
               className={cn(
-                "relative rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                "relative inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 isNotificationsActive
                   ? "text-accent hover:bg-surface-hover"
                   : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
@@ -371,7 +372,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
                 <BellOff size={21} />
               )}
               {isNotificationsActive && (
-                <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent" />
+                <span className="absolute top-2 right-2 size-1.5 rounded-full bg-accent" />
               )}
             </button>
           </DockIcon>
@@ -389,7 +390,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
               aria-expanded={isSettingsOpen}
               title="Timer settings"
               className={cn(
-                "rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                "inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 isSettingsOpen
                   ? "bg-surface-hover text-accent"
                   : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
@@ -399,7 +400,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
             </button>
           </DockIcon>
 
-          <div className="w-px h-7 mx-1 sm:mx-1.5 self-center bg-border-subtle" />
+          <div className="w-px h-7 mx-0.5 sm:mx-1.5 self-center bg-border-subtle" />
 
           {/* Theme Selector Trigger (panel anchored via unified DockPopover) */}
           <DockIcon className="transition-transform active:scale-90">
@@ -413,7 +414,7 @@ export const NavigationDock = React.memo(function NavigationDock() {
               aria-haspopup="menu"
               title="Themes"
               className={cn(
-                "rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                "inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
                 isThemeOpen
                   ? "bg-surface-hover text-accent"
                   : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"

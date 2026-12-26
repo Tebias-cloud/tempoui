@@ -94,7 +94,7 @@ export const ThemeSelector = React.memo(function ThemeSelector({
               onClose(e.detail === 0)
             }}
             className={cn(
-              "flex items-center justify-between w-full px-3 py-2.5 rounded-xl border text-xs transition-[transform,color,background-color,border-color] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+              "flex items-center justify-between w-full min-h-[44px] sm:min-h-[38px] px-3 py-2.5 rounded-xl border text-xs transition-[transform,color,background-color,border-color] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
               isActive
                 ? "border-border-subtle bg-surface-active text-text-primary font-semibold shadow-control"
                 : "border-transparent text-text-secondary font-medium hover:translate-x-0.5 hover:bg-surface-hover hover:text-text-primary"

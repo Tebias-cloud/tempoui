@@ -75,12 +75,16 @@ export function registerAudioUnlockListeners(): () => void {
   const cleanup = () => {
     window.removeEventListener("pointerdown", handleFirstInteraction)
     window.removeEventListener("touchstart", handleFirstInteraction)
+    window.removeEventListener("touchend", handleFirstInteraction)
+    window.removeEventListener("click", handleFirstInteraction)
     window.removeEventListener("keydown", handleFirstInteraction)
     listenersRegistered = false
   }
 
   window.addEventListener("pointerdown", handleFirstInteraction, { passive: true })
   window.addEventListener("touchstart", handleFirstInteraction, { passive: true })
+  window.addEventListener("touchend", handleFirstInteraction, { passive: true })
+  window.addEventListener("click", handleFirstInteraction, { passive: true })
   window.addEventListener("keydown", handleFirstInteraction, { passive: true })
 
   return cleanup

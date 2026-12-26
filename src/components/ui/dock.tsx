@@ -22,13 +22,13 @@ export interface DockProps extends VariantProps<typeof dockVariants> {
   children: React.ReactNode
 }
 
-const DEFAULT_SIZE = 40
-const DEFAULT_MAGNIFICATION = 52
+const DEFAULT_SIZE = 44
+const DEFAULT_MAGNIFICATION = 54
 const DEFAULT_DISTANCE = 140
 const DEFAULT_DISABLEMAGNIFICATION = false
 
 const dockVariants = cva(
-  "mx-auto mt-8 flex h-[58px] w-max items-center justify-center gap-2 rounded-2xl border p-2"
+  "mx-auto flex h-[64px] w-max items-center justify-center gap-2 rounded-2xl border p-2"
 )
 
 const Dock = React.forwardRef<HTMLDivElement, DockProps>(

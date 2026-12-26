@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tempo UI — Minimalist Pomodoro Timer",
+  title: "Tempo — Minimalist Pomodoro Timer",
   description:
     "An immersive, minimalist Pomodoro focus timer with ambient themes, audio cues, and customizable cycles.",
 };

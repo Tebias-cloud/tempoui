@@ -17,7 +17,7 @@ import {
   syncTimerClock,
 } from "@/lib/timerClock"
 
-const DEFAULT_DOCUMENT_TITLE = "Tempo UI — Minimalist Pomodoro Timer"
+const DEFAULT_DOCUMENT_TITLE = "Tempo — Minimalist Pomodoro Timer"
 
 /**
  * Encapsulates wall-clock countdown ticking, cycle transitions, high-res clock
@@ -125,7 +125,7 @@ export function useTimerEngine(): void {
       }
       const mins = Math.floor(secondsLeft / 60).toString().padStart(2, "0")
       const secs = (secondsLeft % 60).toString().padStart(2, "0")
-      const nextTitle = `${mins}:${secs} · ${MODE_LABELS[activeMode]} — Tempo UI`
+      const nextTitle = `${mins}:${secs} · ${MODE_LABELS[activeMode]} — Tempo`
       if (document.title !== nextTitle) {
         document.title = nextTitle
       }
